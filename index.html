@@ -1,0 +1,1446 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapa de equipas de montagem</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#e9eef1);--mute:light-dark(#56616a,#9fb0ba);--panel:light-dark(#e3ecf0,#17242b);--line:light-dark(#c6d3da,#2b3c46);--slate:light-dark(#2e6f8e,#7bb8d6);--red:light-dark(#e3120b,#ff6157);--redbg:light-dark(#fde3e1,#3d1715);--amb:light-dark(#8a5300,#f2b866);--ambbg:light-dark(#fff0d1,#3a2b10);--ok:light-dark(#1f5f7c,#9fd0e8);--okbg:light-dark(#d9eaf2,#1a3340);--chip:light-dark(#fff,#1b2a32);--we:light-dark(#f3f6f8,#131e24)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--slate);outline-offset:2px}
+h1,h2{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.05;margin:0}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>window.DADOS_INICIAIS = {"pessoas": {"p-alan-queiroz": {"ativo": true, "empresa": "Movecho", "funcao": "Montador", "nome": "Alan Queiroz", "num": "749", "ordem": 11}, "p-andre-inacio": {"ativo": true, "empresa": "Movecho", "funcao": "Montador", "nome": "André Inácio", "num": "120", "ordem": 8}, "p-armando-costa": {"ativo": true, "empresa": "Movecho", "funcao": "Montador", "nome": "Armando Costa", "num": "508", "ordem": 7}, "p-armando-ferreira": {"ativo": true, "empresa": "Report Emotions", "funcao": "Montador", "nome": "Armando Ferreira", "num": "", "ordem": 32}, "p-arnaldo-quaresma": {"ativo": true, "empresa": "Desafio Cumplice", "funcao": "Montador", "nome": "Arnaldo Quaresma", "num": "", "ordem": 26}, "p-bruno-costa": {"ativo": true, "empresa": "Movecho", "funcao": "Montador", "nome": "Bruno Costa", "num": "173", "ordem": 9}, "p-bruno-meireles": {"ativo": true, "empresa": "Desafio Cumplice", "funcao": "Montador", "nome": "Bruno Meireles", "num": "", "ordem": 29}, "p-carlitos-eletricista": {"ativo": true, "empresa": "Carlitos", "funcao": "Eletricista", "nome": "Carlitos Eletricista", "num": "", "ordem": 34}, "p-carlos-figueiredo": {"ativo": true, "empresa": "Movecho", "funcao": "Montador", "nome": "Carlos Figueiredo", "num": "526", "ordem": 6}, "p-cleber-araujo": {"ativo": true, "empresa": "Movecho", "funcao": "Montador", "nome": "Cleber Araujo", "num": "753", "ordem": 10}, "p-david-costa": {"ativo": true, "empresa": "Movecho", "funcao": "Montador", "nome": "David Costa", "num": "458", "ordem": 5}, "p-david-ferreira": {"ativo": true, "empresa": "Movecho", "funcao": "Montador", "nome": "David Ferreira", "num": "659", "ordem": 4}, "p-denilson-cardoso": {"ativo": true, "empresa": "Flavius", "funcao": "Montador", "nome": "Denilson Cardoso", "num": "", "ordem": 18}, "p-desafio-cumplice": {"ativo": true, "empresa": "Desafio Cumplice", "funcao": "Montador", "nome": "Desafio Cumplice", "num": "", "ordem": 30}, "p-eletricista": {"ativo": true, "empresa": "Movecho", "funcao": "Eletricista", "nome": "Eletricista", "num": "", "ordem": 16}, "p-fabio-soares": {"ativo": true, "empresa": "Desafio Cumplice", "funcao": "Montador", "nome": "Fabio Soares", "num": "", "ordem": 27}, "p-filipe-loureiro": {"ativo": true, "empresa": "Movecho", "funcao": "Montador", "nome": "Filipe Loureiro", "num": "235", "ordem": 3}, "p-flavius": {"ativo": true, "empresa": "Flavius", "funcao": "Montador", "nome": "Flavius", "num": "", "ordem": 19}, "p-francisco-leal": {"ativo": true, "empresa": "Report Emotions", "funcao": "Montador", "nome": "Francisco Leal", "num": "", "ordem": 31}, "p-francisco-serra": {"ativo": true, "empresa": "Desafio Cumplice", "funcao": "Montador", "nome": "Francisco Serra", "num": "", "ordem": 28}, "p-joao-albuquerque": {"ativo": true, "empresa": "Movecho", "funcao": "Infraestruturas e Logística", "nome": "João Albuquerque", "num": "144", "ordem": 13}, "p-joao-quiterio": {"ativo": true, "empresa": "Simetria Delicada", "funcao": "Montador", "nome": "João Quitério", "num": "", "ordem": 23}, "p-jorge-cardoso": {"ativo": true, "empresa": "Movecho", "funcao": "Montador", "nome": "Jorge Cardoso", "num": "298", "ordem": 2}, "p-jose-sandino": {"ativo": true, "empresa": "Desafio Cumplice", "funcao": "Montador", "nome": "José Sandino", "num": "", "ordem": 25}, "p-jose-santana": {"ativo": true, "empresa": "Simetria Delicada", "funcao": "Montador", "nome": "José Santana", "num": "", "ordem": 21}, "p-lauro-junior": {"ativo": true, "empresa": "Prestador de serviços", "funcao": "Montador", "nome": "Lauro Junior", "num": "", "ordem": 36}, "p-luis-aires": {"ativo": true, "empresa": "Prestador de serviços", "funcao": "Montador", "nome": "Luís Aires", "num": "", "ordem": 37}, "p-luis-ojeda": {"ativo": true, "empresa": "Movecho", "funcao": "Montador", "nome": "Luis Ojeda", "num": "676", "ordem": 1}, "p-marcenaria": {"ativo": true, "empresa": "Movecho", "funcao": "Marceneiro", "nome": "Marcenaria", "num": "", "ordem": 15}, "p-marceneiro-1": {"ativo": true, "empresa": "Movecho", "funcao": "Marceneiro", "nome": "Marceneiro 1", "num": "", "ordem": 15.1}, "p-marceneiro-2": {"ativo": true, "empresa": "Movecho", "funcao": "Marceneiro", "nome": "Marceneiro 2", "num": "", "ordem": 15.2}, "p-marceneiro-3": {"ativo": true, "empresa": "Movecho", "funcao": "Marceneiro", "nome": "Marceneiro 3", "num": "", "ordem": 15.3}, "p-marceneiro-4": {"ativo": true, "empresa": "Movecho", "funcao": "Marceneiro", "nome": "Marceneiro 4", "num": "", "ordem": 15.4}, "p-marco-figueiredo": {"ativo": true, "empresa": "Movecho", "funcao": "Montagens externas", "nome": "Marco Figueiredo", "num": "040", "ordem": 12}, "p-paulo-rosa": {"ativo": true, "empresa": "Movecho", "funcao": "Infraestruturas e Logística", "nome": "Paulo Rosa", "num": "039", "ordem": 14}, "p-pedro-rodrigues": {"ativo": true, "empresa": "Movecho", "funcao": "Montador", "nome": "Pedro Rodrigues", "num": "082", "ordem": 0}, "p-qbeiras-eletricista": {"ativo": true, "empresa": "Qbeiras", "funcao": "Eletricista", "nome": "Qbeiras Eletricista", "num": "", "ordem": 35}, "p-renato-santos": {"ativo": true, "empresa": "Flavius", "funcao": "Montador", "nome": "Renato Santos", "num": "", "ordem": 17}, "p-report-emotions": {"ativo": true, "empresa": "Report Emotions", "funcao": "Montador", "nome": "Report Emotions", "num": "", "ordem": 33}, "p-serralheiro-1": {"ativo": true, "empresa": "Movecho", "funcao": "Serralheiro", "nome": "Serralheiro 1", "num": "", "ordem": 16.6}, "p-serralheiro-2": {"ativo": true, "empresa": "Movecho", "funcao": "Serralheiro", "nome": "Serralheiro 2", "num": "", "ordem": 16.7}, "p-simetria-delicada": {"ativo": true, "empresa": "Simetria Delicada", "funcao": "Montador", "nome": "Simetria Delicada", "num": "", "ordem": 24}, "p-sinval-junior": {"ativo": true, "empresa": "Simetria Delicada", "funcao": "Montador", "nome": "Sinval Junior", "num": "", "ordem": 20}, "p-sousa": {"ativo": true, "empresa": "Simetria Delicada", "funcao": "Montador", "nome": "Sousa", "num": "", "ordem": 22}}, "obras": {"o-arrabida": {"cliente": "", "estado": "Confirmado", "fim": "2027-02-19", "gestor": "Ana Pádua", "inicio": "2027-01-04", "nome": "ARRÁBIDA SHOPPING", "notas": "Trabalho noturno a partir das 23h", "pessoas": "6"}, "o-bcg": {"cliente": "", "estado": "Confirmado", "fim": "2027-01-29", "gestor": "Sara Cardoso", "inicio": "2027-01-04", "nome": "BCG", "notas": "Continuação da obra", "pessoas": "A definir"}, "o-cartier-praga": {"cliente": "", "estado": "Confirmado", "fim": "2027-02-05", "gestor": "Lucia Almeida", "inicio": "2027-01-08", "nome": "CARTIER PRAGA", "notas": "Carga 08/01 · instalação 12 a 19/01 · reunião 20/01 · extras + snags 21/01 a 05/02 · com fins de semana", "pessoas": "A definir"}, "o-causa-efeito": {"cliente": "", "estado": "Pendente", "fim": "2027-01-31", "gestor": "Lucia Almeida", "inicio": "2027-01-25", "nome": "CAUSA EFEITO · SECRETÁRIAS COIMBRA", "notas": "Última semana de janeiro, se der jeito", "pessoas": "A definir"}, "o-chaumet": {"cliente": "", "estado": "Pendente", "fim": "2027-01-31", "gestor": "Sara Cardoso", "inicio": "2027-01-25", "nome": "CHAUMET PUERTO BANÚS", "notas": "Counter · final de janeiro", "pessoas": "A definir"}, "o-deloitte-porto": {"cliente": "", "estado": "Confirmado", "fim": "2027-01-29", "gestor": "Ana Pádua", "inicio": "2027-01-11", "nome": "DELOITTE PORTO", "notas": "Depende dos pendentes e da instalação dos tetos", "pessoas": "2"}, "o-fidelidade": {"cliente": "", "estado": "Pendente", "fim": "2027-01-31", "gestor": "Ana Pádua", "inicio": "2027-01-25", "nome": "FIDELIDADE · TAMPOS INOX", "notas": "2 tampos inox · 2 dias · falta data do fornecedor", "pessoas": "2"}, "o-jncquoi": {"cliente": "", "estado": "Pendente", "fim": "", "gestor": "Lucia Almeida", "inicio": "", "nome": "JNCQUOI ASIA FROU FROU", "notas": "Sem data prevista", "pessoas": "A definir"}, "o-vca-basement": {"cliente": "", "estado": "Confirmado", "fim": "2027-01-22", "gestor": "Diana Costa", "inicio": "2027-01-18", "nome": "VCA MADRID BASEMENT", "notas": "18 a 22/01", "pessoas": "6 a 8"}, "o-vca-first-floor": {"cliente": "", "estado": "Pendente", "fim": "2027-02-05", "gestor": "Diana Costa", "inicio": "2027-01-25", "nome": "VCA MADRID FIRST FLOOR", "notas": "Semana de 25/01 ou de 01/02", "pessoas": "2 a 3"}}, "gestores": {"g-ana-padua": {"nome": "Ana Pádua", "num": "462", "ordem": 11}, "g-claudia-mendes": {"nome": "Claudia Mendes", "num": "257", "ordem": 12}, "g-claudia-rodrigues": {"nome": "Claudia Rodrigues", "num": "702", "ordem": 4}, "g-cristovao-pereira": {"nome": "Cristovão Pereira", "num": "662", "ordem": 5}, "g-daniel-ferreira": {"nome": "Daniel Ferreira", "num": "406", "ordem": 0}, "g-diana-costa": {"nome": "Diana Costa", "num": "426", "ordem": 6}, "g-fabio-oliveira": {"nome": "Fabio Oliveira", "num": "483", "ordem": 9}, "g-gabriela-figueiredo": {"nome": "Gabriela Figueiredo", "num": "673", "ordem": 7}, "g-isabel-rodrigues": {"nome": "Isabel Rodrigues", "num": "306", "ordem": 10}, "g-lucia-almeida": {"nome": "Lucia Almeida", "num": "425", "ordem": 8}, "g-miguel-oliveira": {"nome": "Miguel Oliveira", "num": "482", "ordem": 2}, "g-rafael-sampaio": {"nome": "Rafael Sampaio", "num": "326", "ordem": 1}, "g-sara-cardoso": {"nome": "Sara Cardoso", "num": "383", "ordem": 3}}, "alocacoes": {"2027-01-04_o-cartier-praga": {"chefe": {}, "itens": {}, "obra": "o-cartier-praga", "oculta": true, "semana": "2027-01-04"}}};</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
+<script>
+// Liga a aplicação ao Firebase (dados partilhados + entrada com email e palavra-passe)
+(function () {
+  const cfg = window.FIREBASE_CONFIG;
+  if (!window.firebase || !cfg || !cfg.apiKey || /^COLE/.test(cfg.apiKey)) { window.__semFirebase = true; return; }
+  firebase.initializeApp(cfg);
+  const auth = firebase.auth(), fs = firebase.firestore();
+  const mapErr = e => {
+    const c = (e && e.code) || '';
+    const code = (c === 'not-found' || c === 'permission-denied' || c === 'invalid-argument') ? 'invalid_argument'
+      : c === 'resource-exhausted' ? 'resource_exhausted' : 'unavailable';
+    return { code, message: (e && e.message) || '' };
+  };
+  const wrapDoc = s => ({ id: s.id, exists: s.exists, data: () => s.data(), metadata: s.metadata });
+  const wrapQS = q => ({ docs: q.docs.map(wrapDoc), size: q.size, empty: q.empty, metadata: q.metadata, docChanges: () => [] });
+  const isObj = v => v && typeof v === 'object' && !Array.isArray(v);
+  const flatten = (obj, pre = [], out = []) => {
+    for (const [k, v] of Object.entries(obj)) {
+      const p = [...pre, k];
+      if (isObj(v)) { if (Object.keys(v).length) flatten(v, p, out); }
+      else out.push([p, v]);
+    }
+    return out;
+  };
+  const rethrow = e => { throw mapErr(e); };
+  const docRef = r => ({
+    id: r.id, path: r.path,
+    get: () => r.get().then(wrapDoc, rethrow),
+    set: d => r.set(d).catch(rethrow),
+    update: d => {
+      const pairs = flatten(d);
+      if (!pairs.length) return r.get().then(s => { if (!s.exists) throw { code: 'invalid_argument', message: 'not found' }; }, rethrow);
+      const args = [];
+      for (const [p, v] of pairs) args.push(new firebase.firestore.FieldPath(...p), v);
+      return r.update(...args).catch(rethrow);
+    },
+    delete: () => r.delete().catch(rethrow),
+    onSnapshot: (next, err) => r.onSnapshot(s => next(wrapDoc(s)), e => err && err(mapErr(e))),
+    collection: p => colRef(r.collection(p)),
+  });
+  const query = q => ({
+    where: (f, o, v) => query(q.where(f, o, v)),
+    orderBy: (f, d) => query(q.orderBy(f, d)),
+    limit: n => query(q.limit(n)),
+    get: () => q.get().then(wrapQS, rethrow),
+    onSnapshot: (next, err) => q.onSnapshot(s => next(wrapQS(s)), e => err && err(mapErr(e))),
+  });
+  const colRef = c => Object.assign(query(c), { path: c.path, doc: id => docRef(id ? c.doc(id) : c.doc()), add: d => c.add(d).then(docRef, rethrow) });
+  const db = { collection: p => colRef(fs.collection(p)), doc: p => docRef(fs.doc(p)) };
+
+  let ready; const authed = new Promise(r => ready = r);
+  window.claude = {
+    use: async n => {
+      if (n === 'db') { await authed; return db; }
+      if (n === 'downloads') return { save: async ({ filename, data }) => {
+        const url = URL.createObjectURL(data instanceof Blob ? data : new Blob([data]));
+        const a = document.createElement('a'); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 10000); return { status: 'saved' };
+      } };
+      if (n === 'user') return { can: async () => true };
+      return null;
+    }
+  };
+
+  const ERR = { 'auth/invalid-credential': 'Email ou palavra-passe errados.', 'auth/wrong-password': 'Email ou palavra-passe errados.', 'auth/user-not-found': 'Não existe nenhuma conta com este email.', 'auth/invalid-email': 'O email não está bem escrito.', 'auth/too-many-requests': 'Demasiadas tentativas. Espere um pouco e tente de novo.', 'auth/network-request-failed': 'Sem ligação à internet.', 'auth/user-disabled': 'Esta conta foi desativada.' };
+  function ui() {
+    const st = document.createElement('style');
+    st.textContent = `#login{position:fixed;inset:0;z-index:100;background:var(--bg,#fff);display:flex;align-items:center;justify-content:center;padding:16px}
+#login[hidden]{display:none}#login form{width:min(380px,100%);display:grid;gap:12px}#login h2{font:600 34px/1.05 "Source Serif 4",Georgia,serif;margin:0 0 4px}
+#login p{margin:0;color:var(--mute,#56616a);font-size:14px}#login input{width:100%;min-height:44px;border:1px solid var(--line,#c6d3da);border-radius:6px;background:var(--bg,#fff);padding:0 12px;font-size:16px}#login .er{color:var(--red,#e3120b);font-weight:600;min-height:20px}
+#login .lk{background:none;border:0;color:var(--slate,#2e6f8e);text-decoration:underline;padding:8px 0;justify-self:start}
+#uout{min-height:36px;padding:0 12px;border:1px solid var(--line,#ccc);border-radius:6px;background:none;font-size:13px;font-weight:600}
+#seed{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:70;background:var(--ink,#121212);color:var(--bg,#fff);border-radius:10px;padding:12px 14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;max-width:calc(100% - 32px)}
+#seed button{min-height:40px;border-radius:6px;padding:0 14px;font-weight:700;border:1px solid currentColor;background:none;color:inherit}`;
+    document.head.appendChild(st);
+    const d = document.createElement('div'); d.id = 'login'; d.hidden = true;
+    d.innerHTML = `<form id="lf"><span class="tab-red" style="justify-self:start">Montagem</span><h2>Mapa de equipas</h2><p>Entre com o email e a palavra-passe que lhe foram dados.</p>
+      <input type="email" id="le" placeholder="Email" autocomplete="username" required><input type="password" id="lp" placeholder="Palavra-passe" autocomplete="current-password" required>
+      <div class="er" id="lerr"></div><button class="btn pri" type="submit">Entrar</button><button class="lk" type="button" id="lres">Esqueci-me da palavra-passe</button></form>`;
+    document.body.appendChild(d);
+    const err = t => document.getElementById('lerr').textContent = t;
+    document.getElementById('lf').addEventListener('submit', async e => {
+      e.preventDefault(); err('');
+      try { await auth.signInWithEmailAndPassword(document.getElementById('le').value.trim(), document.getElementById('lp').value); }
+      catch (x) { err(ERR[x.code] || 'Não foi possível entrar. Tente de novo.'); }
+    });
+    document.getElementById('lres').addEventListener('click', async () => {
+      const em = document.getElementById('le').value.trim(); if (!em) return err('Escreva primeiro o seu email.');
+      try { await auth.sendPasswordResetEmail(em); err(''); document.getElementById('lerr').textContent = 'Enviámos um email para definir uma palavra-passe nova.'; }
+      catch (x) { err(ERR[x.code] || 'Não foi possível enviar o email.'); }
+    });
+    const b = document.createElement('button'); b.id = 'uout'; b.type = 'button'; b.hidden = true;
+    b.addEventListener('click', () => auth.signOut().then(() => location.reload()));
+    document.querySelector('header .top').appendChild(b);
+    auth.onAuthStateChanged(async u => {
+      d.hidden = !!u; b.hidden = !u;
+      if (!u) { setTimeout(() => document.getElementById('le').focus(), 50); return; }
+      b.textContent = 'Sair · ' + (u.email || '');
+      ready();
+      try {
+        const sn = await fs.collection('pessoas').limit(1).get();
+        if (sn.empty && window.DADOS_INICIAIS) offerSeed();
+      } catch (x) {}
+    });
+  }
+  function offerSeed() {
+    const S0 = window.DADOS_INICIAIS;
+    const n = k => Object.keys(S0[k] || {}).length;
+    const box = document.createElement('div'); box.id = 'seed';
+    box.innerHTML = `<span>A base de dados está vazia. Importar os dados iniciais (${n('pessoas')} pessoas, ${n('obras')} obras e ${n('gestores')} gestores)?</span><button id="sy">Importar</button><button id="sn">Agora não</button>`;
+    document.body.appendChild(box);
+    document.getElementById('sn').onclick = () => box.remove();
+    document.getElementById('sy').onclick = async () => {
+      box.querySelector('span').textContent = 'A importar…';
+      try {
+        const batch = fs.batch();
+        for (const [col, docs] of Object.entries(S0)) for (const [id, data] of Object.entries(docs)) batch.set(fs.collection(col).doc(id), data);
+        await batch.commit(); box.remove();
+      } catch (x) { box.querySelector('span').textContent = 'Não foi possível importar. Verifique as regras do Firestore.'; }
+    };
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ui); else ui();
+})();
+</script>
+</head>
+<body>
+
+<style>
+header{background:var(--bg);border-bottom:1px solid var(--line);padding:14px max(16px,3vw) 0}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.tab-red{background:var(--red);color:#fff;font-weight:700;font-size:13px;padding:4px 9px;border-radius:2px}
+h1{font-size:clamp(24px,3.2vw,34px)}
+nav{display:flex;gap:4px;margin-top:12px;overflow-x:auto}
+nav a{flex:none;padding:10px 14px;color:var(--mute);text-decoration:none;font-weight:600;border-bottom:3px solid transparent;min-height:44px;display:flex;align-items:center}
+nav a[aria-current=page]{color:var(--ink);border-color:var(--red)}
+#status{margin-left:auto;font-size:13px;color:var(--mute)}
+</style>
+<header>
+ <div class="top"><span class="tab-red">Montagem</span><h1>Mapa de equipas</h1><span id="status">A ligar…</span></div>
+ <nav id="nav"><a href="#semana">Semana</a><a href="#horas">Horas</a><a href="#obras">Obras</a><a href="#equipa">Equipa</a><a href="#gestores">Gestores</a></nav>
+</header>
+
+<style>
+main{padding:16px max(16px,3vw) 40px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.btn{min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--bg);border-radius:6px;font-weight:600}
+.btn:hover{border-color:var(--slate)}
+.btn.pri{background:var(--slate);border-color:var(--slate);color:#fff}
+.btn.dng{color:var(--red);border-color:var(--red)}
+.btn.ico{width:44px;padding:0;font-size:20px}
+.wk{font-family:"Source Serif 4",Georgia,serif;font-size:clamp(20px,2.4vw,26px);font-weight:600;margin:0 6px}
+.wk small{display:block;font:500 13px Inter,sans-serif;color:var(--mute)}
+input[type=date],input[type=text],input[type=number],select,textarea{min-height:44px;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:0 10px;font-size:16px}
+textarea{padding:10px;min-height:80px;width:100%}
+.sp{flex:1}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-bottom:14px}
+.days div{background:var(--panel);padding:8px 10px}
+.days b{display:block;font-size:20px;font-family:"Source Serif 4",Georgia,serif}
+.days span{font-size:13px;color:var(--mute)}
+.days .warn{background:var(--redbg)}
+.days .warn span{color:var(--red);font-weight:600}
+@media(max-width:640px){.days{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.gridw{overflow:auto;border:1px solid var(--line);max-height:calc(100vh - 120px)}
+.grid{display:grid;min-width:100%;width:max-content}
+.g{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:8px;background:var(--bg)}
+.gh{position:sticky;top:0;z-index:2;background:var(--panel);text-align:center;padding:10px 30px}
+.gh .on{text-align:center}
+.rmw{position:absolute;top:4px;right:4px;width:28px;height:28px;border:0;border-radius:4px;background:none;color:var(--mute);font-size:18px;line-height:1}
+.rmw:hover{background:var(--redbg);color:var(--red)}
+.g{text-align:center}
+.chip{justify-content:center;text-align:center}
+.chip .n{flex:0 1 auto}
+.corner{display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:"Source Serif 4",Georgia,serif;font-weight:600;font-size:15px}
+.corner b{font-size:34px;line-height:1}
+.gd{position:sticky;left:0;z-index:1;background:var(--panel);font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.gd small{display:block;font-weight:500;color:var(--mute)}
+.corner{position:sticky;left:0;top:0;z-index:3;background:var(--panel)}
+.we{background:var(--we)}
+.gd.we{background:light-dark(#d8e3e9,#1b2a31)}
+.on{font-weight:700;font-size:14px;text-align:left;background:none;border:0;padding:0;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.meta{font-size:13px;color:var(--mute);margin:2px 0 6px}
+.pax{font-size:13px;margin-top:6px}
+.chip.boss{border:2px solid #c99a06;background:light-dark(#fff3c4,#3a300c);font-weight:700}
+.chip .bt{font-size:11px;font-weight:700;color:light-dark(#7a5c00,#f3cf5a)}
+.lg{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);margin:-4px 0 10px}
+.lg i{display:inline-block;width:14px;height:14px;border:2px solid #c99a06;background:light-dark(#fff3c4,#3a300c);border-radius:3px}
+.note{font-size:13px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-top:6px}
+.est{min-height:30px;font-size:13px;font-weight:600;padding:0 6px;border-radius:4px}
+.est.Confirmado{background:var(--okbg);color:var(--ok);border-color:transparent}
+.est.Pendente{background:var(--ambbg);color:var(--amb);border-color:transparent}
+.est.Concluído{background:light-dark(#e6e6e6,#2a2a2a);color:var(--mute);border-color:transparent}
+.chip{display:flex;align-items:center;gap:6px;width:100%;margin:0 0 4px;border:1px solid var(--line);background:var(--chip);border-radius:5px;padding:4px 8px;font-size:13px;min-height:32px}
+.chip .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip .h{font-weight:700;font-variant-numeric:tabular-nums}
+.chip.cf{border-color:var(--red);background:var(--redbg);color:var(--red);font-weight:600}
+.add{width:100%;min-height:34px;border:1px dashed var(--line);background:none;border-radius:5px;color:var(--mute);font-size:13px;font-weight:600}
+.add:hover{border-color:var(--slate);color:var(--slate)}
+.tot{font-size:12px;color:var(--mute);margin-top:4px}
+.empty{padding:40px 20px;text-align:center;border:1px dashed var(--line);border-radius:8px}
+.empty h2{font-size:26px;margin-bottom:8px}
+.empty p{color:var(--mute);margin:0 0 14px}
+</style>
+<main>
+<section id="v-semana" hidden>
+ <div class="bar">
+  <button class="btn ico" id="prev" aria-label="Semana anterior">‹</button>
+  <div class="wk" id="wkl"></div>
+  <button class="btn ico" id="next" aria-label="Semana seguinte">›</button>
+  <input type="date" id="jump" aria-label="Ir para a data">
+  <button class="btn" id="today">Esta semana</button>
+  <span class="sp"></span>
+  <button class="btn" id="disp">Disponíveis</button>
+  <button class="btn" id="addcol">+ Obra nesta semana</button>
+  <button class="btn" id="copy">Copiar semana anterior</button>
+  <button class="btn" id="xw">Exportar Excel</button>
+ </div>
+ <div class="days" id="days"></div>
+ <div id="gridbox"></div>
+</section>
+
+<style>
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin:4px 0 16px}
+.figs div{background:var(--bg);padding:12px 14px}
+.figs b{display:block;font:600 clamp(26px,3.4vw,40px)/1.05 "Source Serif 4",Georgia,serif}
+.figs b.acc{color:var(--red)}
+.figs span{font-size:13px;color:var(--mute)}
+@media(max-width:640px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+thead th{background:var(--panel);font-size:13px;position:sticky;top:0}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.totr td{font-weight:700;background:var(--panel)}
+td.z{color:var(--line)}
+.hbar{height:6px;background:var(--slate);border-radius:3px;margin-top:4px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{min-height:44px;padding:0 14px;border:0;background:var(--bg);font-weight:600;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+tbody tr.click{cursor:pointer}
+tbody tr.click:hover td{background:var(--panel)}
+.pill{display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:600}
+.pill.Confirmado{background:var(--okbg);color:var(--ok)}
+.pill.Pendente{background:var(--ambbg);color:var(--amb)}
+.pill.Concluído{background:light-dark(#e6e6e6,#2a2a2a);color:var(--mute)}
+.off td{color:var(--mute)}
+</style>
+<section id="v-horas" hidden>
+ <div class="bar">
+  <div class="seg" role="group" aria-label="Período"><button data-p="semana">Semana</button><button data-p="mes">Mês</button><button data-p="ano">Ano</button></div>
+  <select id="hper" aria-label="Escolher período"></select>
+  <div class="seg" role="group" aria-label="Vista"><button data-m="obra">Por obra</button><button data-m="semana">Por semana</button></div>
+  <select id="hobra" aria-label="Obra" hidden></select>
+  <span class="sp"></span>
+  <button class="btn" id="xh">Exportar Excel</button>
+ </div>
+ <div class="figs" id="hfigs"></div>
+ <div class="scroll" id="htab"></div>
+</section>
+
+<section id="v-obras" hidden>
+ <div class="bar">
+  <div class="seg" role="group" aria-label="Estado" id="ofil"><button data-e="">Todas</button><button data-e="Confirmado">Confirmadas</button><button data-e="Pendente">Pendentes</button><button data-e="Concluído">Concluídas</button></div>
+  <input type="text" id="osearch" placeholder="Procurar obra, gestor ou cliente" aria-label="Procurar obra">
+  <span class="sp"></span>
+  <button class="btn pri" id="onew">+ Nova obra</button>
+ </div>
+ <div class="scroll" id="otab"></div>
+</section>
+
+<section id="v-gestores" hidden>
+ <div class="bar">
+  <input type="text" id="gsearch" placeholder="Procurar gestor" aria-label="Procurar gestor">
+  <span class="sp"></span>
+  <button class="btn pri" id="gnew">+ Novo gestor</button>
+ </div>
+ <style>
+ .gw{display:grid;grid-template-columns:minmax(220px,280px) minmax(0,1fr);gap:20px;align-items:start}
+ .gsl{display:none}
+ @media(max-width:760px){.gw{grid-template-columns:minmax(0,1fr)}.gl{display:none}.gsl{display:block;width:100%;font-weight:600}}
+ .gl{border:1px solid var(--line);border-radius:8px;overflow:auto;max-height:calc(100vh - 220px)}
+ .gl button{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;border:0;border-bottom:1px solid var(--line);background:var(--bg);text-align:left;padding:8px 12px}
+ .gl button:hover{background:var(--panel)}
+ .gl button[aria-current=true]{background:var(--ink);color:var(--bg)}
+ .gl button[aria-current=true] .gc{background:var(--bg);color:var(--ink)}
+ .gl .gn{flex:1;font-weight:600}
+ .gl .gn small{display:block;font-weight:400;font-size:12px;opacity:.7}
+ .gc{min-width:28px;height:24px;border-radius:12px;background:var(--panel);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 8px}
+ .gp h2{font-size:clamp(26px,3vw,36px)}
+ .gp .ghd{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:14px}
+ .gst{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-bottom:18px}
+ .gst div{background:var(--bg);padding:10px 12px}
+ .gst b{display:block;font:600 28px/1.05 "Source Serif 4",Georgia,serif}
+ .gst span{font-size:13px;color:var(--mute)}
+ @media(max-width:560px){.gst{grid-template-columns:repeat(2,minmax(0,1fr))}}
+ .gsec{margin:0 0 20px}
+ .gsec h3{font-size:14px;margin:0 0 6px;display:flex;gap:8px;align-items:center}
+ .gsec h3 span{color:var(--mute);font-weight:500}
+ .orow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:8px 16px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:8px;background:var(--bg)}
+ .orow:hover{border-color:var(--slate)}
+ .orow .t{font-weight:700;cursor:pointer}
+ .orow .m{font-size:13px;color:var(--mute)}
+ .orow .m b{color:var(--ink)}
+ .trk{position:relative;height:10px;background:var(--panel);border-radius:5px}
+ .trk i{position:absolute;top:0;bottom:0;border-radius:5px;background:var(--slate)}
+ .trk i.Pendente{background:light-dark(#d79b2e,#e0a94a)}
+ .trk i.Concluído{background:light-dark(#a9b3b9,#4b585f)}
+ .trk em{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--red)}
+ .tl{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:4px}
+ @media(max-width:640px){.orow{grid-template-columns:minmax(0,1fr)}}
+ </style>
+ <div id="gtab"></div>
+</section>
+
+<section id="v-equipa" hidden>
+ <div class="bar">
+  <select id="efil" aria-label="Empresa"></select>
+  <input type="text" id="esearch" placeholder="Procurar pessoa" aria-label="Procurar pessoa">
+  <span class="sp"></span>
+  <button class="btn pri" id="enew">+ Nova pessoa</button>
+ </div>
+ <div class="scroll" id="etab"></div>
+</section>
+</main>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(10,18,22,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.ov[hidden]{display:none}
+.dlg{background:var(--bg);border-radius:10px;width:min(560px,100%);max-height:calc(100% - 24px);display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.dlg header{border:0;padding:16px 18px 8px}
+.dlg h2{font-size:24px}
+.dlg .sub{color:var(--mute);font-size:14px;margin-top:4px}
+.dlg .body{padding:8px 18px;overflow:auto}
+.dlg footer{display:flex;gap:8px;flex-wrap:wrap;padding:12px 18px 16px;border-top:1px solid var(--line)}
+.fld{display:grid;gap:4px;margin-bottom:12px}
+.fld label{font-size:13px;font-weight:600;color:var(--mute)}
+.fld input,.fld select{width:100%}
+.gbox{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:0 12px;border:1px solid var(--line);border-radius:6px;padding:4px 10px;max-height:220px;overflow:auto}
+.gbox .ck{min-height:36px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.qh{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.qh button{min-height:40px;min-width:44px;border:1px solid var(--line);background:var(--bg);border-radius:6px;font-weight:600}
+.qh button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.qh input{width:90px}
+.plist{border-top:1px solid var(--line);margin-top:10px}
+.pg{font-size:12px;font-weight:700;color:var(--mute);padding:10px 0 4px}
+.pr{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;padding:4px 4px}
+.pr:hover{background:var(--panel)}
+.pr .n{flex:1;font-weight:600}
+.pr .s{font-size:12px;color:var(--mute)}
+.pr .s.b{color:var(--amb);font-weight:600}
+.pr.sel{background:var(--okbg)}
+.pr.sel .s{color:var(--ok);font-weight:700}
+.ck{display:flex;gap:8px;align-items:center;min-height:44px}
+.ck input{width:20px;height:20px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:8px;padding:8px 8px 8px 16px;display:flex;gap:12px;align-items:center;z-index:60;max-width:calc(100% - 32px)}
+.toast[hidden]{display:none}
+.toast button{min-height:40px;background:none;border:1px solid currentColor;color:inherit;border-radius:6px;padding:0 12px;font-weight:700}
+</style>
+<div class="ov" id="ov" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dt" id="dlg"></div></div>
+<div class="toast" id="toast" hidden><span id="tmsg"></span><button id="tundo">Desfazer</button></div>
+
+<script>
+{
+// ---------- utilidades ----------
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2, '0');
+const key = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const addD = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate()+n);
+const monday = d => addD(d, -((d.getDay()+6)%7));
+const MES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const MESL = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const DIA = ['Segunda','Terça','Quarta','Quinta','Sexta','Sábado','Domingo'];
+const ddmm = d => `${pad(d.getDate())}/${pad(d.getMonth()+1)}`;
+const isoWeek = d => { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const n = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate()+4-n); const y0 = new Date(Date.UTC(t.getUTCFullYear(),0,1)); return Math.ceil(((t-y0)/864e5+1)/7); };
+const fh = h => (Math.round(h*10)/10).toLocaleString('pt-PT');
+const ESTADOS = ['Confirmado','Pendente','Concluído'];
+const og = o => Array.isArray(o.gestores) ? o.gestores.filter(Boolean) : (o.gestor ? [o.gestor] : []);
+const ls = { get(k, d) { try { const v = localStorage.getItem('mapa.'+k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+             set(k, v) { try { localStorage.setItem('mapa.'+k, JSON.stringify(v)); } catch {} } };
+
+// ---------- estado ----------
+const S = {
+  db: null, dl: null, canWrite: true,
+  pessoas: new Map(), obras: new Map(), docs: new Map(), // docs: obraId -> {itens}
+  week: null, unsubW: null, loadedW: false, unsubA: null, ausentes: new Set(), showAll: false,
+  pLoaded: false, oLoaded: false,
+  hp: ls.get('hp', 'mes'), hm: 'obra', hobra: '', hval: null,
+  gestores: new Map(), gLoaded: false, gsel: null,
+  ofil: '', efil: '', lastH: ls.get('lastH', 8),
+};
+{
+  const saved = ls.get('week', null);
+  const now = monday(new Date());
+  const first27 = new Date(2027, 0, 4);
+  S.week = saved ? parse(saved) : (now < first27 ? first27 : now);
+}
+const wkKey = () => key(S.week);
+const pessoaList = () => [...S.pessoas.values()].sort((a,b) => (a.ordem??999)-(b.ordem??999) || a.nome.localeCompare(b.nome));
+const obraList = () => [...S.obras.values()].sort((a,b) => (a.inicio||'9999').localeCompare(b.inicio||'9999') || a.nome.localeCompare(b.nome));
+
+// ---------- semana: colunas ----------
+function weekObras() {
+  const a = wkKey(), b = key(addD(S.week, 6));
+  const ids = new Set();
+  for (const o of S.obras.values()) if (o.inicio && o.fim && o.inicio <= b && o.fim >= a) ids.add(o.id);
+  for (const [id, d] of S.docs) { if (d.oculta) ids.delete(id); else if (S.obras.has(id)) ids.add(id); }
+  return [...ids].map(id => S.obras.get(id)).sort((x,y) => (x.inicio||'9999').localeCompare(y.inicio||'9999') || x.nome.localeCompare(y.nome));
+}
+function items(obraId, di) {
+  const it = S.docs.get(obraId)?.itens || {};
+  const out = [];
+  for (const [k, h] of Object.entries(it)) {
+    if (h == null) continue;
+    const [d, pid] = k.split('~');
+    if (+d === di) out.push({ pid, h: +h });
+  }
+  const ch = chefe(obraId, di);
+  return out.sort((a,b) => (b.pid === ch) - (a.pid === ch) || (S.pessoas.get(a.pid)?.nome||'').localeCompare(S.pessoas.get(b.pid)?.nome||''));
+}
+function chefe(obraId, di) {
+  const d = S.docs.get(obraId); const pid = d?.chefe?.[di];
+  return pid && d.itens?.[`${di}~${pid}`] != null ? pid : null;
+}
+function dayUse(di) { // pid -> [obraId]
+  const m = new Map();
+  for (const [oid, d] of S.docs) if (!d.oculta) for (const [k, h] of Object.entries(d.itens || {})) {
+    if (h == null) continue;
+    const [dd, pid] = k.split('~');
+    if (+dd !== di) continue;
+    if (!m.has(pid)) m.set(pid, []);
+    m.get(pid).push(oid);
+  }
+  return m;
+}
+
+function renderWeek() {
+  const s = S.week, e = addD(s, 6);
+  $('#wkl').innerHTML = `Semana ${isoWeek(s)}<small>${pad(s.getDate())} ${MES[s.getMonth()]} a ${pad(e.getDate())} ${MES[e.getMonth()]} ${e.getFullYear()}</small>`;
+  $('#jump').value = key(s);
+  for (const id of ['#addcol','#copy']) $(id).hidden = !S.canWrite;
+  { const act = pessoaList().filter(p => p.ativo !== false); const n = act.filter(p => !S.ausentes.has(p.id)).length; $('#disp').textContent = `Disponíveis ${n}/${act.length}`; }
+  const obras = weekObras();
+  // resumo por dia
+  let dh = '';
+  for (let di = 0; di < 7; di++) {
+    const use = dayUse(di);
+    let h = 0; for (const o of obras) for (const x of items(o.id, di)) h += x.h;
+    const conf = [...use.values()].filter(v => v.length > 1).length;
+    dh += `<div class="${conf ? 'warn' : ''}"><span>${DIA[di].slice(0,3)} ${ddmm(addD(s, di))}</span><b>${use.size}</b><span>${conf ? conf + (conf > 1 ? ' pessoas em 2 obras' : ' pessoa em 2 obras') : (use.size ? fh(h) + ' h' : 'ninguém')}</span></div>`;
+  }
+  $('#days').innerHTML = dh;
+  const box = $('#gridbox');
+  if (!S.loadedW && !obras.length) { box.innerHTML = `<div class="empty"><h2>A carregar a semana…</h2></div>`; return; }
+  if (!obras.length) {
+    box.innerHTML = `<div class="empty"><h2>Sem obras nesta semana</h2><p>As obras aparecem aqui nas semanas entre a data de início e a de fim.</p>${S.canWrite ? '<button class="btn pri" data-a="newobra">+ Nova obra</button> <button class="btn" data-a="addcol">Pôr uma obra existente nesta semana</button>' : ''}</div>`;
+    return;
+  }
+  const cols = `minmax(96px,110px) repeat(${obras.length}, minmax(190px, 230px))`;
+  let h = `<div class="grid" style="grid-template-columns:${cols}"><div class="g gh corner">Semana<b>${isoWeek(s)}</b></div>`;
+  for (const o of obras) {
+    const meta = [og(o).join(', '), o.cliente].filter(Boolean).map(esc).join(' · ');
+    h += `<div class="g gh">${S.canWrite ? `<button class="rmw" data-a="rmweek" data-o="${esc(o.id)}" aria-label="Tirar ${esc(o.nome)} desta semana" title="Tirar desta semana">×</button>` : ''}<button class="on" data-a="editobra" data-o="${esc(o.id)}">${esc(o.nome)}</button>
+      <div class="meta">${meta || '&nbsp;'}</div>
+      <select class="est ${esc(o.estado)}" data-a="estado" data-o="${esc(o.id)}" aria-label="Estado de ${esc(o.nome)}" ${S.canWrite ? '' : 'disabled'}>${ESTADOS.map(x => `<option ${x === o.estado ? 'selected' : ''}>${x}</option>`).join('')}</select>
+      ${o.pessoas ? `<div class="pax">Nº de pessoas: <b>${esc(o.pessoas)}</b></div>` : ''}
+      ${o.notas ? `<div class="note">${esc(o.notas)}</div>` : ''}</div>`;
+  }
+  for (let di = 0; di < 7; di++) {
+    const we = di > 4 ? ' we' : '';
+    const use = dayUse(di);
+    h += `<div class="g gd${we}">${DIA[di]}<small>${ddmm(addD(s, di))}</small></div>`;
+    for (const o of obras) {
+      const its = items(o.id, di);
+      let th = 0;
+      h += `<div class="g${we}">`;
+      for (const x of its) {
+        th += x.h;
+        const p = S.pessoas.get(x.pid);
+        const other = (use.get(x.pid) || []).filter(id => id !== o.id);
+        const tip = other.length ? `Também em ${other.map(id => S.obras.get(id)?.nome || '?').join(', ')}` : '';
+        const boss = x.pid === chefe(o.id, di);
+        h += `<button class="chip${other.length ? ' cf' : ''}${boss && !other.length ? ' boss' : ''}" data-a="chip" data-o="${esc(o.id)}" data-d="${di}" data-p="${esc(x.pid)}" title="${esc(tip)}"><span class="n">${other.length ? '⚠ ' : ''}${esc(p?.nome || 'Pessoa removida')}</span>${boss ? '<span class="bt">Chefe</span>' : ''}<span class="h">${fh(x.h)} h</span></button>`;
+      }
+      if (S.canWrite) h += `<button class="add" data-a="pick" data-o="${esc(o.id)}" data-d="${di}">+ Pessoa</button>`;
+      if (its.length) h += `<div class="tot">${its.length} ${its.length > 1 ? 'pessoas' : 'pessoa'} · ${fh(th)} h</div>`;
+      h += `</div>`;
+    }
+  }
+  h += `</div>`;
+  const sc = box.querySelector('.gridw');
+  const pos = sc ? [sc.scrollLeft, sc.scrollTop] : null;
+  box.innerHTML = `<div class="gridw">${h}</div>`;
+  if (pos) { const n = box.querySelector('.gridw'); n.scrollLeft = pos[0]; n.scrollTop = pos[1]; }
+}
+
+// ---------- escrita ----------
+const queues = new Map();
+function enqueue(id, fn) {
+  const p = (queues.get(id) || Promise.resolve()).then(fn, fn);
+  queues.set(id, p.catch(() => {}));
+  return p;
+}
+function writeItens(weekK, obraId, patch, chefePatch) {
+  const id = `${weekK}_${obraId}`;
+  const ref = S.db.collection('alocacoes').doc(id);
+  return enqueue(id, async () => {
+    const body = { itens: patch }; if (chefePatch && Object.keys(chefePatch).length) body.chefe = chefePatch;
+    try { await ref.update(body); }
+    catch (e) {
+      if (e?.code !== 'invalid_argument') throw e;
+      const clean = Object.fromEntries(Object.entries(patch).filter(([,v]) => v != null));
+      const cc = Object.fromEntries(Object.entries(chefePatch || {}).filter(([,v]) => v != null));
+      await ref.set({ semana: weekK, obra: obraId, itens: clean, chefe: cc });
+    }
+  }).catch(err => fail(err));
+}
+function fail(e) {
+  const m = e?.code === 'quota_exceeded' ? 'A base de dados está cheia. Apague obras antigas para continuar.' : 'Não foi possível guardar. Tente de novo.';
+  toast(m);
+}
+function setH(obraId, di, pid, h, days) {
+  const patch = {}, cp = {};
+  for (const d of (days || [di])) { patch[`${d}~${pid}`] = h; if (h != null && !items(obraId, d).length) cp[d] = pid; }
+  return writeItens(wkKey(), obraId, patch, cp);
+}
+
+// ---------- toast ----------
+let tTimer = null, tUndo = null;
+function toast(msg, undo) {
+  $('#tmsg').textContent = msg; tUndo = undo || null;
+  $('#tundo').hidden = !undo; $('#toast').hidden = false;
+  clearTimeout(tTimer); tTimer = setTimeout(() => $('#toast').hidden = true, undo ? 7000 : 4000);
+}
+$('#tundo').addEventListener('click', () => { const u = tUndo; tUndo = null; $('#toast').hidden = true; if (u) u(); });
+
+// ---------- diálogos ----------
+const ov = $('#ov'), dlg = $('#dlg');
+let onClose = null;
+function openDlg(html, after) { dlg.innerHTML = html; ov.hidden = false; onClose = null; after?.(); const f = dlg.querySelector('[autofocus]') || dlg.querySelector('input,select,button'); f?.focus(); }
+function closeDlg() { ov.hidden = true; dlg.innerHTML = ''; onClose?.(); onClose = null; }
+ov.addEventListener('click', e => { if (e.target === ov) closeDlg(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !ov.hidden) closeDlg(); });
+const hourCtl = (id, v) => `<div class="qh">${[4,6,8,9,10,12].map(n => `<button type="button" data-q="${n}" aria-pressed="${n === v}">${n}</button>`).join('')}<input type="number" id="${id}" min="0" max="24" step="0.5" value="${v}" aria-label="Horas"> h</div>`;
+function wireHours(id) {
+  const inp = dlg.querySelector('#' + id);
+  const sync = () => dlg.querySelectorAll('[data-q]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.q === +inp.value)));
+  dlg.querySelectorAll('[data-q]').forEach(b => b.addEventListener('click', () => { inp.value = b.dataset.q; sync(); inp.dispatchEvent(new Event('change')); }));
+  inp.addEventListener('input', sync);
+  return inp;
+}
+const readH = inp => { const v = Math.max(0, Math.min(24, parseFloat(String(inp.value).replace(',', '.')) || 0)); return Math.round(v*2)/2; };
+
+// escolher pessoas
+function openPicker(obraId, di) {
+  const o = S.obras.get(obraId); const d = addD(S.week, di);
+  openDlg(`<header><h2 id="dt">Adicionar pessoas</h2><div class="sub">${esc(o.nome)} · ${DIA[di]} ${ddmm(d)}</div></header>
+   <div class="body">
+    <div class="fld"><label for="ph">Horas por pessoa</label>${hourCtl('ph', S.lastH)}</div>
+    <label class="ck"><input type="checkbox" id="prep"> Pôr também nos outros dias úteis desta semana</label>
+    <input type="text" id="pq" placeholder="Procurar nome ou empresa" aria-label="Procurar" autofocus style="width:100%">
+    <div class="plist" id="pl"></div>
+   </div>
+   <footer><span class="sp"></span><button class="btn pri" id="pok">Concluído</button></footer>`);
+  const hin = wireHours('ph');
+  hin.addEventListener('change', () => { S.lastH = readH(hin); ls.set('lastH', S.lastH); });
+  const draw = () => {
+    const q = $('#pq').value.trim().toLowerCase();
+    const use = dayUse(di); const here = new Set(items(obraId, di).map(x => x.pid));
+    let html = '', grp = null, hidden = 0;
+    const rank = e => e === 'Movecho' ? '0' : '1' + (e || '');
+    const list = pessoaList().filter(p => p.ativo !== false).sort((a,b) => rank(a.empresa).localeCompare(rank(b.empresa)));
+    for (const p of list) {
+      if (q && !(`${p.nome} ${p.empresa} ${p.funcao}`.toLowerCase().includes(q))) continue;
+      if (S.ausentes.has(p.id) && !S.showAll && !here.has(p.id)) { hidden++; continue; }
+      if (p.empresa !== grp) { grp = p.empresa; html += `<div class="pg">${esc(grp || 'Sem empresa')}</div>`; }
+      const sel = here.has(p.id);
+      const other = (use.get(p.id) || []).filter(id => id !== obraId);
+      const st = sel ? 'Nesta obra ✓' : other.length ? 'Já em ' + other.map(id => S.obras.get(id)?.nome || '?').join(', ') : 'Livre';
+      html += `<button class="pr${sel ? ' sel' : ''}" data-pp="${esc(p.id)}"><span class="n">${esc(p.nome)}</span><span class="s${!sel && other.length ? ' b' : ''}">${esc(st)}</span></button>`;
+    }
+    $('#pl').innerHTML = (html || '<p class="meta">Ninguém disponível encontrado.</p>') + (hidden || S.showAll ? `<p class="meta"><button class="btn" id="pall" type="button">${S.showAll ? 'Mostrar só os disponíveis' : `Mostrar também ${hidden} não ${hidden > 1 ? 'disponíveis' : 'disponível'} esta semana`}</button></p>` : '');
+  };
+  draw(); S.redrawPicker = draw; onClose = () => { S.redrawPicker = null; };
+  $('#pq').addEventListener('input', draw);
+  $('#pl').addEventListener('click', e => {
+    if (e.target.closest('#pall')) { S.showAll = !S.showAll; draw(); return; }
+    const b = e.target.closest('[data-pp]'); if (!b) return;
+    const pid = b.dataset.pp; const here = items(obraId, di).some(x => x.pid === pid);
+    const rep = $('#prep').checked ? [0,1,2,3,4].filter(x => x === di || inRange(obraId, x)) : [di];
+    if (here) setH(obraId, di, pid, null);
+    else setH(obraId, di, pid, readH(hin), rep);
+  });
+  $('#pok').addEventListener('click', closeDlg);
+}
+function inRange(obraId, di) {
+  const o = S.obras.get(obraId); const k = key(addD(S.week, di));
+  if (!o?.inicio || !o?.fim) return true;
+  return o.inicio <= k && o.fim >= k;
+}
+
+// editar horas
+function openChip(obraId, di, pid) {
+  const o = S.obras.get(obraId), p = S.pessoas.get(pid); const cur = items(obraId, di).find(x => x.pid === pid);
+  if (!cur) return;
+  const use = dayUse(di); const other = (use.get(pid) || []).filter(id => id !== obraId);
+  if (!S.canWrite) return;
+  openDlg(`<header><h2 id="dt">${esc(p?.nome || 'Pessoa')}</h2><div class="sub">${esc(o.nome)} · ${DIA[di]} ${ddmm(addD(S.week, di))}</div></header>
+   <div class="body">
+    ${other.length ? `<p class="chip cf" style="display:block">Também está em ${esc(other.map(id => S.obras.get(id)?.nome || '?').join(', '))} neste dia.</p>` : ''}
+    <div class="fld"><label for="ch">Horas</label>${hourCtl('ch', cur.h)}</div>
+    <label class="ck"><input type="checkbox" id="cboss" ${chefe(obraId, di) === pid ? 'checked' : ''}> Chefe de obra neste dia</label>
+    <div class="fld"><label for="cm">Mudar para outra obra neste dia</label><select id="cm"><option value="">Manter em ${esc(o.nome)}</option>${weekObras().filter(x => x.id !== obraId).map(x => `<option value="${esc(x.id)}">${esc(x.nome)}</option>`).join('')}</select></div>
+   </div>
+   <footer><button class="btn dng" id="crm">Tirar desta obra</button><span class="sp"></span><button class="btn" id="cx">Cancelar</button><button class="btn pri" id="cok">Guardar</button></footer>`);
+  const hin = wireHours('ch');
+  $('#cx').addEventListener('click', closeDlg);
+  $('#crm').addEventListener('click', () => {
+    const wk = wkKey(), h = cur.h; setH(obraId, di, pid, null); closeDlg();
+    toast(`${p?.nome || 'Pessoa'} saiu de ${o.nome}.`, () => writeItens(wk, obraId, { [`${di}~${pid}`]: h }));
+  });
+  $('#cok').addEventListener('click', () => {
+    const h = readH(hin), mv = $('#cm').value, boss = $('#cboss').checked, was = chefe(obraId, di) === pid;
+    if (mv) { setH(obraId, di, pid, null); setH(mv, di, pid, h); }
+    else {
+      const cp = boss !== was ? { [di]: boss ? pid : null } : {};
+      if (h !== cur.h || Object.keys(cp).length) writeItens(wkKey(), obraId, h !== cur.h ? { [`${di}~${pid}`]: h } : {}, cp);
+    }
+    closeDlg();
+  });
+}
+
+// disponíveis nesta semana
+function openDisp() {
+  const wk = wkKey(); let aus = new Set(S.ausentes);
+  const rank = e => e === 'Movecho' ? '0' : '1' + (e || '');
+  const list = pessoaList().filter(p => p.ativo !== false).sort((a,b) => rank(a.empresa).localeCompare(rank(b.empresa)));
+  openDlg(`<header><h2 id="dt">Quem está disponível</h2><div class="sub">Semana ${isoWeek(S.week)} · ${ddmm(S.week)} a ${ddmm(addD(S.week, 6))}. Só quem estiver marcado aparece para escolher.</div></header>
+   <div class="body"><div class="bar"><button class="btn" id="da">Todos</button><button class="btn" id="dn">Nenhum</button><button class="btn" id="dpv">Igual à semana anterior</button></div><div id="dl"></div></div>
+   <footer><span class="meta" id="dc" style="margin:0"></span><span class="sp"></span><button class="btn" id="dx">Cancelar</button>${S.canWrite ? '<button class="btn pri" id="dok">Guardar</button>' : ''}</footer>`);
+  const draw = () => {
+    let h = '', g = null;
+    for (const p of list) {
+      if (p.empresa !== g) { g = p.empresa; const ids = list.filter(x => x.empresa === g).map(x => x.id); h += `<div class="pg" style="display:flex;align-items:center;gap:8px">${esc(g || 'Sem empresa')} <button class="btn" style="min-height:32px;font-size:12px" data-ge="${esc(g || '')}">${ids.every(id => !aus.has(id)) ? 'Tirar todos' : 'Marcar todos'}</button></div>`; }
+      h += `<label class="ck" style="border-bottom:1px solid var(--line)"><input type="checkbox" data-dp="${esc(p.id)}" ${aus.has(p.id) ? '' : 'checked'}> ${esc(p.nome)}</label>`;
+    }
+    $('#dl').innerHTML = h;
+    $('#dc').textContent = `${list.filter(p => !aus.has(p.id)).length} de ${list.length} disponíveis`;
+  };
+  draw();
+  $('#dl').addEventListener('change', e => { const c = e.target.closest('[data-dp]'); if (!c) return; c.checked ? aus.delete(c.dataset.dp) : aus.add(c.dataset.dp); draw(); });
+  $('#dl').addEventListener('click', e => { const b = e.target.closest('[data-ge]'); if (!b) return; const ids = list.filter(x => (x.empresa || '') === b.dataset.ge).map(x => x.id); const allOn = ids.every(id => !aus.has(id)); ids.forEach(id => allOn ? aus.add(id) : aus.delete(id)); draw(); });
+  $('#da').addEventListener('click', () => { aus = new Set(); draw(); });
+  $('#dn').addEventListener('click', () => { aus = new Set(list.map(p => p.id)); draw(); });
+  $('#dpv').addEventListener('click', async () => {
+    try { const sn = await S.db.collection('disponiveis').doc(key(addD(S.week, -7))).get(); aus = new Set(sn.exists ? sn.data().ausentes || [] : []); draw(); } catch (e) { fail(e); }
+  });
+  $('#dx').addEventListener('click', closeDlg);
+  $('#dok')?.addEventListener('click', async () => {
+    const ref = S.db.collection('disponiveis').doc(wk); closeDlg();
+    try { await ref.set({ semana: wk, ausentes: [...aus] }); toast('Disponibilidade guardada.'); } catch (e) { fail(e); }
+  });
+}
+$('#disp').addEventListener('click', openDisp);
+
+// tirar obra desta semana
+function rmWeek(obraId) {
+  const o = S.obras.get(obraId); if (!o) return;
+  const wk = wkKey(), id = `${wk}_${obraId}`, ref = S.db.collection('alocacoes').doc(id);
+  const d = S.docs.get(obraId);
+  const n = Object.values(d?.itens || {}).filter(v => v != null).length;
+  const go = () => {
+    const prev = d ? { semana: wk, obra: obraId, itens: Object.fromEntries(Object.entries(d.itens || {}).filter(([,v]) => v != null)), chefe: d.chefe || {} } : null;
+    enqueue(id, () => ref.set({ semana: wk, obra: obraId, itens: {}, chefe: {}, oculta: true })).catch(fail);
+    toast(`${o.nome} saiu desta semana.`, () => enqueue(id, () => prev ? ref.set(prev) : ref.delete()).catch(fail));
+  };
+  if (!n) return go();
+  openDlg(`<header><h2 id="dt">Tirar ${esc(o.nome)} desta semana?</h2><div class="sub">Apaga ${n} ${n > 1 ? 'marcações' : 'marcação'} de pessoas nesta obra, só nesta semana. As outras semanas e a obra ficam como estão.</div></header>
+    <footer><span class="sp"></span><button class="btn" id="rwx">Cancelar</button><button class="btn dng" id="rwok">Tirar</button></footer>`);
+  $('#rwx').addEventListener('click', closeDlg);
+  $('#rwok').addEventListener('click', () => { closeDlg(); go(); });
+}
+
+// pôr obra existente na semana
+function openAddCol() {
+  const on = new Set(weekObras().map(o => o.id));
+  const list = obraList().filter(o => !on.has(o.id) && o.estado !== 'Concluído');
+  openDlg(`<header><h2 id="dt">Pôr obra nesta semana</h2><div class="sub">Para obras sem datas ou fora das datas previstas.</div></header>
+   <div class="body"><div class="plist">${list.map(o => `<button class="pr" data-ao="${esc(o.id)}"><span class="n">${esc(o.nome)}</span><span class="s">${esc(o.inicio ? ddmm(parse(o.inicio)) + ' a ' + ddmm(parse(o.fim || o.inicio)) : 'Sem data')}</span></button>`).join('') || '<p class="meta">Todas as obras já estão nesta semana.</p>'}</div></div>
+   <footer><button class="btn" id="aonew">+ Nova obra</button><span class="sp"></span><button class="btn" id="aox">Fechar</button></footer>`);
+  $('#aox').addEventListener('click', closeDlg);
+  $('#aonew').addEventListener('click', () => openObra(null));
+  dlg.querySelector('.plist').addEventListener('click', e => {
+    const b = e.target.closest('[data-ao]'); if (!b) return;
+    const id = `${wkKey()}_${b.dataset.ao}`;
+    const ref = S.db.collection('alocacoes').doc(id);
+    enqueue(id, () => ref.get().then(sn => sn.exists ? ref.update({ oculta: false }) : ref.set({ semana: wkKey(), obra: b.dataset.ao, itens: {}, chefe: {} }))).catch(fail);
+    closeDlg();
+  });
+}
+
+// copiar semana anterior
+async function copyPrev() {
+  const pk = key(addD(S.week, -7));
+  let snap; try { snap = await S.db.collection('alocacoes').where('semana', '==', pk).get(); } catch (e) { return fail(e); }
+  const plan = [];
+  for (const d of snap.docs) {
+    const v = d.data(); const cur = S.docs.get(v.obra)?.itens || {};
+    const patch = {};
+    for (const [k, h] of Object.entries(v.itens || {})) if (h != null && cur[k] == null && inRange(v.obra, +k.split('~')[0])) patch[k] = h;
+    const cp = {}; const curC = S.docs.get(v.obra)?.chefe || {};
+    for (const [d, pid] of Object.entries(v.chefe || {})) if (pid && patch[`${d}~${pid}`] != null && !curC[d]) cp[d] = pid;
+    if (Object.keys(patch).length && S.obras.has(v.obra) && !S.docs.get(v.obra)?.oculta) plan.push([v.obra, patch, cp]);
+  }
+  const n = plan.reduce((a, [, p]) => a + Object.keys(p).length, 0);
+  if (!n) return toast('A semana anterior não tem nada para copiar para estas obras.');
+  openDlg(`<header><h2 id="dt">Copiar semana anterior</h2><div class="sub">${n} marcações de ${plan.length} ${plan.length > 1 ? 'obras' : 'obra'}, no mesmo dia da semana. O que já está nesta semana fica como está.</div></header>
+    <footer><span class="sp"></span><button class="btn" id="cpx">Cancelar</button><button class="btn pri" id="cpok">Copiar</button></footer>`);
+  $('#cpx').addEventListener('click', closeDlg);
+  $('#cpok').addEventListener('click', () => { const wk = wkKey(); for (const [o, p, c] of plan) writeItens(wk, o, p, c); closeDlg(); toast(`Copiadas ${n} marcações.`); });
+}
+
+// menu com opção "Outro…"
+function pickField(id, opts, val, outro) {
+  const list = [...opts]; if (val && !list.includes(val)) list.push(val);
+  return `<select id="${id}"><option value="">—</option>${list.map(x => `<option ${x === val ? 'selected' : ''}>${esc(x)}</option>`).join('')}<option value="__outro">${outro}</option></select><input type="text" id="${id}-o" placeholder="Escreva o nome" hidden>`;
+}
+function wirePick(id) {
+  const sel = $('#' + id), inp = $('#' + id + '-o');
+  sel.addEventListener('change', () => { inp.hidden = sel.value !== '__outro'; if (!inp.hidden) inp.focus(); });
+  return () => sel.value === '__outro' ? inp.value.trim() : sel.value;
+}
+
+// ---------- obras ----------
+function openObra(id, preG) {
+  const o = id ? S.obras.get(id) : { nome: '', gestores: preG ? [preG] : [], cliente: '', inicio: '', fim: '', estado: 'Confirmado', notas: '' };
+  openDlg(`<header><h2 id="dt">${id ? 'Editar obra' : 'Nova obra'}</h2></header>
+   <form class="body" id="of">
+    <div class="fld"><label for="f-nome">Obra</label><input type="text" id="f-nome" required value="${esc(o.nome)}" autofocus></div>
+    <div class="fld"><label>Gestores</label><div class="gbox">${gestorNames(og(o)).map(n => `<label class="ck"><input type="checkbox" data-gs="${esc(n)}" ${og(o).includes(n) ? 'checked' : ''}> ${esc(n)}</label>`).join('') || '<span class="meta">Acrescente gestores na aba Gestores.</span>'}</div></div>
+    
+    <div class="fld"><label for="f-cliente">Cliente</label><input type="text" id="f-cliente" value="${esc(o.cliente)}"></div>
+    <div class="row2"><div class="fld"><label for="f-ini">Início</label><input type="date" id="f-ini" value="${esc(o.inicio)}"></div>
+    <div class="fld"><label for="f-fim">Fim</label><input type="date" id="f-fim" value="${esc(o.fim)}"></div></div>
+    <div class="fld"><label for="f-pax">Nº de pessoas</label><input type="text" id="f-pax" value="${esc(o.pessoas || '')}" placeholder="Ex.: 6, 2 a 3, A definir"></div>
+    <div class="fld"><label for="f-est">Estado</label><select id="f-est">${ESTADOS.map(x => `<option ${x === o.estado ? 'selected' : ''}>${x}</option>`).join('')}</select></div>
+    <div class="fld"><label for="f-notas">Notas</label><textarea id="f-notas">${esc(o.notas)}</textarea></div>
+   </form>
+   <footer>${id ? '<button class="btn dng" id="odel">Apagar</button>' : ''}<span class="sp"></span><button class="btn" id="ox">Cancelar</button>${S.canWrite ? '<button class="btn pri" id="ook">Guardar</button>' : ''}</footer>`);
+  $('#ox').addEventListener('click', closeDlg);
+  const save = async () => {
+    const nome = $('#f-nome').value.trim(); if (!nome) { $('#f-nome').focus(); return; }
+    let ini = $('#f-ini').value, fim = $('#f-fim').value;
+    if (ini && !fim) fim = ini; if (fim && !ini) ini = fim; if (ini > fim) [ini, fim] = [fim, ini];
+    const gs = [...dlg.querySelectorAll('[data-gs]:checked')].map(x => x.dataset.gs);
+    const body = { nome, gestores: gs, gestor: gs.join(', '), cliente: $('#f-cliente').value.trim(), inicio: ini, fim, estado: $('#f-est').value, pessoas: $('#f-pax').value.trim(), notas: $('#f-notas').value.trim() };
+    const ref = id ? S.db.collection('obras').doc(id) : S.db.collection('obras').doc();
+    closeDlg();
+    try { await ref.set(body); toast(id ? 'Obra guardada.' : `Obra ${nome} criada.`); } catch (e) { fail(e); }
+  };
+  $('#of').addEventListener('submit', e => { e.preventDefault(); save(); });
+  $('#ook')?.addEventListener('click', save);
+  $('#odel')?.addEventListener('click', () => {
+    const f = dlg.querySelector('footer');
+    f.innerHTML = `<span>Apagar ${esc(o.nome)} e todas as horas marcadas nela?</span><span class="sp"></span><button class="btn" id="odn">Não</button><button class="btn dng" id="ody">Apagar</button>`;
+    $('#odn').addEventListener('click', closeDlg);
+    $('#ody').addEventListener('click', async () => {
+      closeDlg();
+      try {
+        const sn = await S.db.collection('alocacoes').where('obra', '==', id).get();
+        for (const d of sn.docs) await S.db.collection('alocacoes').doc(d.id).delete();
+        await S.db.collection('obras').doc(id).delete();
+        toast(`Obra ${o.nome} apagada.`);
+      } catch (e) { fail(e); }
+    });
+  });
+}
+function renderObras() {
+  const q = $('#osearch').value.trim().toLowerCase();
+  document.querySelectorAll('#ofil button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.e === S.ofil)));
+  $('#onew').hidden = !S.canWrite;
+  const list = obraList().filter(o => (!S.ofil || o.estado === S.ofil) && (!q || `${o.nome} ${og(o).join(' ')} ${o.cliente}`.toLowerCase().includes(q)));
+  if (!S.oLoaded) { $('#otab').innerHTML = '<div class="empty"><h2>A carregar…</h2></div>'; return; }
+  if (!list.length) { $('#otab').innerHTML = `<div class="empty"><h2>Nenhuma obra</h2><p>${S.obras.size ? 'Nada corresponde ao filtro.' : 'Crie a primeira obra.'}</p></div>`; return; }
+  $('#otab').innerHTML = `<table class="stack"><thead><tr><th>Obra</th><th>Gestor</th><th>Cliente</th><th>Datas</th><th>Pessoas</th><th>Estado</th><th>Notas</th><th></th></tr></thead><tbody>${list.map(o => `<tr class="click" data-eo="${esc(o.id)}"><td><b>${esc(o.nome)}</b></td><td>${esc(og(o).join(', '))}</td><td>${esc(o.cliente)}</td><td>${o.inicio ? esc(ddmm(parse(o.inicio)) + ' a ' + ddmm(parse(o.fim)) + '/' + parse(o.fim).getFullYear()) : 'Sem data'}</td><td>${esc(o.pessoas || '')}</td><td><span class="pill ${esc(o.estado)}">${esc(o.estado)}</span></td><td>${esc(o.notas)}</td><td>${o.inicio ? `<button class="btn" data-go="${esc(o.inicio)}">Ver no mapa</button>` : ''}</td></tr>`).join('')}</tbody></table>`;
+}
+$('#otab').addEventListener('click', e => {
+  const g = e.target.closest('[data-go]'); if (g) { e.stopPropagation(); goWeek(monday(parse(g.dataset.go))); location.hash = 'semana'; return; }
+  const r = e.target.closest('[data-eo]'); if (r) openObra(r.dataset.eo);
+});
+$('#ofil').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S.ofil = b.dataset.e; renderObras(); } });
+$('#osearch').addEventListener('input', renderObras);
+$('#onew').addEventListener('click', () => openObra(null));
+
+// ---------- gestores ----------
+const gestorList = () => [...S.gestores.values()].sort((a,b) => (a.ordem ?? 999) - (b.ordem ?? 999) || a.nome.localeCompare(b.nome));
+function gestorNames(extra) { const n = gestorList().map(g => g.nome); for (const x of extra || []) if (!n.includes(x)) n.push(x); return n; }
+function openGestor(id) {
+  const g = id ? S.gestores.get(id) : { nome: '', num: '' };
+  openDlg(`<header><h2 id="dt">${id ? 'Editar gestor' : 'Novo gestor'}</h2></header>
+   <form class="body" id="gf">
+    <div class="row2"><div class="fld"><label for="h-nome">Nome</label><input type="text" id="h-nome" required value="${esc(g.nome)}" autofocus></div>
+    <div class="fld"><label for="h-num">Nº</label><input type="text" id="h-num" value="${esc(g.num)}"></div></div>
+   </form>
+   <footer>${id && S.canWrite ? '<button class="btn dng" id="hdel">Eliminar</button>' : ''}<span class="sp"></span><button class="btn" id="hx">Cancelar</button>${S.canWrite ? '<button class="btn pri" id="hok">Guardar</button>' : ''}</footer>`);
+  $('#hx').addEventListener('click', closeDlg);
+  const save = async () => {
+    const nome = $('#h-nome').value.trim(); if (!nome) { $('#h-nome').focus(); return; }
+    const ref = id ? S.db.collection('gestores').doc(id) : S.db.collection('gestores').doc();
+    const num = $('#h-num').value.trim();
+    closeDlg();
+    try {
+      await ref.set({ nome, num, ordem: g.ordem ?? 900 });
+      if (id && g.nome !== nome) for (const o of S.obras.values()) if (og(o).includes(g.nome)) { const gs = og(o).map(x => x === g.nome ? nome : x); await S.db.collection('obras').doc(o.id).update({ gestores: gs, gestor: gs.join(', ') }); }
+      toast(id ? 'Gestor guardado.' : `${nome} acrescentado aos gestores.`);
+    } catch (e) { fail(e); }
+  };
+  $('#gf').addEventListener('submit', e => { e.preventDefault(); save(); });
+  $('#hok')?.addEventListener('click', save);
+  $('#hdel')?.addEventListener('click', () => {
+    const n = [...S.obras.values()].filter(o => og(o).includes(g.nome)).length;
+    dlg.querySelector('footer').innerHTML = `<span>Eliminar ${esc(g.nome)} da lista?${n ? ` Continua a aparecer nas ${n} obras que já tem.` : ''}</span><span class="sp"></span><button class="btn" id="hn">Não</button><button class="btn dng" id="hy">Eliminar</button>`;
+    $('#hn').addEventListener('click', closeDlg);
+    $('#hy').addEventListener('click', async () => { closeDlg(); try { await S.db.collection('gestores').doc(id).delete(); toast(`${g.nome} saiu da lista de gestores.`); } catch (e) { fail(e); } });
+  });
+}
+function gObras(nome) { return obraList().filter(o => og(o).includes(nome)); }
+function gStage(o, today) {
+  if (o.estado === 'Concluído' || (o.fim && o.fim < today)) return 'feitas';
+  if (!o.inicio) return 'semdata';
+  if (o.inicio <= today) return 'curso';
+  return 'futuras';
+}
+function renderGestores() {
+  $('#gnew').hidden = !S.canWrite;
+  if (!S.gLoaded) { $('#gtab').innerHTML = '<div class="empty"><h2>A carregar…</h2></div>'; return; }
+  const q = $('#gsearch').value.trim().toLowerCase();
+  const today = key(new Date());
+  const all = gestorList();
+  const list = all.filter(g => !q || `${g.nome} ${g.num}`.toLowerCase().includes(q));
+  if (!all.length) { $('#gtab').innerHTML = '<div class="empty"><h2>Sem gestores</h2><p>Acrescente o primeiro gestor.</p></div>'; return; }
+  if (!S.gsel || !S.gestores.has(S.gsel)) {
+    const best = all.slice().sort((a, b) => gObras(b.nome).filter(o => gStage(o, today) !== 'feitas').length - gObras(a.nome).filter(o => gStage(o, today) !== 'feitas').length)[0];
+    S.gsel = ls.get('gsel', null); if (!S.gestores.has(S.gsel)) S.gsel = best.id;
+  }
+  const side = list.map(g => {
+    const n = gObras(g.nome).filter(o => gStage(o, today) !== 'feitas').length;
+    return `<button data-gs2="${esc(g.id)}" aria-current="${g.id === S.gsel}"><span class="gn">${esc(g.nome)}<small>${g.num ? 'Nº ' + esc(g.num) : '&nbsp;'}</small></span><span class="gc" title="Obras ativas">${n}</span></button>`;
+  }).join('') || '<p class="meta" style="padding:12px">Nenhum gestor corresponde à procura.</p>';
+  const g = S.gestores.get(S.gsel);
+  const obs = gObras(g.nome);
+  const groups = { curso: [], futuras: [], semdata: [], feitas: [] };
+  for (const o of obs) groups[gStage(o, today)].push(o);
+  groups.feitas.sort((a, b) => (b.fim || '').localeCompare(a.fim || ''));
+  const dated = obs.filter(o => o.inicio && gStage(o, today) !== 'feitas');
+  let lo = dated.length ? dated.reduce((m, o) => o.inicio < m ? o.inicio : m, dated[0].inicio) : null;
+  let hi = dated.length ? dated.reduce((m, o) => (o.fim || o.inicio) > m ? (o.fim || o.inicio) : m, dated[0].fim || dated[0].inicio) : null;
+  const lod = lo && parse(lo), span = lo ? Math.max(1, (parse(hi) - lod) / 864e5 + 1) : 1;
+  const pos = d => ((parse(d) - lod) / 864e5) / span * 100;
+  const fmt = o => o.inicio ? `${ddmm(parse(o.inicio))} a ${ddmm(parse(o.fim || o.inicio))}/${parse(o.fim || o.inicio).getFullYear()}` : 'Sem data';
+  const dur = o => o.inicio ? Math.round((parse(o.fim || o.inicio) - parse(o.inicio)) / 864e5) + 1 : 0;
+  const row = (o, bar) => {
+    const others = og(o).filter(x => x !== g.nome);
+    const b = bar && o.inicio && lo ? `<div><div class="trk"><i class="${esc(o.estado)}" style="left:${pos(o.inicio).toFixed(2)}%;width:${Math.max(1.5, (dur(o) / span) * 100).toFixed(2)}%"></i>${today >= lo && today <= hi ? `<em style="left:${pos(today).toFixed(2)}%" title="Hoje"></em>` : ''}</div></div>` : '<div></div>';
+    return `<div class="orow"><div><div class="t" data-eo2="${esc(o.id)}">${esc(o.nome)}</div><div class="m"><span class="pill ${esc(o.estado)}">${esc(o.estado)}</span> · <b>${esc(fmt(o))}</b>${o.inicio ? ` · ${dur(o)} ${dur(o) > 1 ? 'dias' : 'dia'}` : ''}${o.pessoas ? ` · ${esc(o.pessoas)} ${/^1$/.test(o.pessoas) ? 'pessoa' : 'pessoas'}` : ''}${o.cliente ? ` · ${esc(o.cliente)}` : ''}${others.length ? ` · com ${esc(others.join(', '))}` : ''}</div>${o.notas ? `<div class="m">${esc(o.notas)}</div>` : ''}</div>${b}<div>${o.inicio ? `<button class="btn" data-go2="${esc(o.inicio)}">Ver no mapa</button>` : ''}</div></div>`;
+  };
+  const sec = (t, arr, bar) => arr.length ? `<div class="gsec"><h3>${t} <span>${arr.length}</span></h3>${bar && lo ? `<div class="orow" style="border:0;padding:0 12px;margin:0"><div></div><div class="tl"><span>${ddmm(lod)}</span><span>${ddmm(parse(hi))}/${parse(hi).getFullYear()}</span></div><div></div></div>` : ''}${arr.map(o => row(o, bar)).join('')}</div>` : '';
+  const nAct = groups.curso.length + groups.futuras.length + groups.semdata.length;
+  const nConf = obs.filter(o => o.estado === 'Confirmado' && gStage(o, today) !== 'feitas').length;
+  const nPend = obs.filter(o => o.estado === 'Pendente' && gStage(o, today) !== 'feitas').length;
+  const next = groups.futuras[0];
+  const msel = `<select class="gsl" id="gsl" aria-label="Escolher gestor">${all.map(x => `<option value="${esc(x.id)}" ${x.id === S.gsel ? 'selected' : ''}>${esc(x.nome)} (${gObras(x.nome).filter(o => gStage(o, today) !== 'feitas').length})</option>`).join('')}</select>`;
+  $('#gtab').innerHTML = `<div class="gw"><div class="gl">${side}</div><div class="gp">${msel}
+    <div class="ghd"><h2>${esc(g.nome)}</h2><span class="meta" style="margin:0 0 4px">${g.num ? 'Nº ' + esc(g.num) : ''}</span><span class="sp"></span>${S.canWrite ? `<button class="btn" data-eg="${esc(g.id)}">Editar gestor</button><button class="btn pri" data-newfor="${esc(g.nome)}">+ Obra para ${esc(g.nome.split(' ')[0])}</button>` : ''}</div>
+    <div class="gst"><div><b>${nAct}</b><span>obras ativas</span></div><div><b>${nConf}</b><span>confirmadas</span></div><div><b>${nPend}</b><span>pendentes</span></div><div><b>${next ? esc(ddmm(parse(next.inicio))) : '—'}</b><span>${next ? 'próxima: ' + esc(next.nome) : 'sem próximas obras'}</span></div></div>
+    ${obs.length ? sec('Em curso', groups.curso, true) + sec('A seguir', groups.futuras, true) + sec('Sem data', groups.semdata, false) + sec('Concluídas', groups.feitas, false) : `<div class="empty"><h2>Sem obras</h2><p>${esc(g.nome)} ainda não tem obras atribuídas.</p></div>`}
+  </div></div>`;
+}
+$('#gtab').addEventListener('click', e => {
+  const sel = e.target.closest('[data-gs2]'); if (sel) { S.gsel = sel.dataset.gs2; ls.set('gsel', S.gsel); renderGestores(); return; }
+  const go = e.target.closest('[data-go2]'); if (go) { goWeek(monday(parse(go.dataset.go2))); location.hash = 'semana'; return; }
+  const eo = e.target.closest('[data-eo2]'); if (eo) { openObra(eo.dataset.eo2); return; }
+  const nf = e.target.closest('[data-newfor]'); if (nf) { openObra(null, nf.dataset.newfor); return; }
+  const r = e.target.closest('[data-eg]'); if (r) openGestor(r.dataset.eg);
+});
+$('#gsearch').addEventListener('input', renderGestores);
+$('#gtab').addEventListener('change', e => { if (e.target.id === 'gsl') { S.gsel = e.target.value; ls.set('gsel', S.gsel); renderGestores(); } });
+$('#gnew').addEventListener('click', () => openGestor(null));
+
+// ---------- equipa ----------
+function openPessoa(id) {
+  const p = id ? S.pessoas.get(id) : { nome: '', empresa: '', funcao: 'Montador', num: '', ativo: true };
+  const emps = [...new Set(pessoaList().map(x => x.empresa).filter(Boolean))];
+  openDlg(`<header><h2 id="dt">${id ? 'Editar pessoa' : 'Nova pessoa'}</h2></header>
+   <form class="body" id="pf">
+    <div class="fld"><label for="g-nome">Nome</label><input type="text" id="g-nome" required value="${esc(p.nome)}" autofocus></div>
+    <div class="row2"><div class="fld"><label for="g-emp">Empresa</label>${pickField('g-emp', emps, p.empresa, 'Outra empresa…')}</div>
+    <div class="fld"><label for="g-fun">Função</label>${pickField('g-fun', ['Montador','Eletricista','Marceneiro','Serralheiro','Montagens externas','Infraestruturas e Logística'], p.funcao, 'Outra função…')}</div></div>
+    <div class="row2"><div class="fld"><label for="g-num">Nº</label><input type="text" id="g-num" value="${esc(p.num)}"></div>
+    <label class="ck" style="margin-top:20px"><input type="checkbox" id="g-at" ${p.ativo !== false ? 'checked' : ''}> Ativo</label></div>
+   </form>
+   <footer><span class="meta" style="margin:0">Quem não está ativo deixa de aparecer na lista para escolher.</span><span class="sp"></span><button class="btn" id="px">Cancelar</button>${S.canWrite ? '<button class="btn pri" id="pok2">Guardar</button>' : ''}</footer>`);
+  $('#px').addEventListener('click', closeDlg);
+  const getE = wirePick('g-emp'), getF = wirePick('g-fun');
+  const save = async () => {
+    const nome = $('#g-nome').value.trim(); if (!nome) { $('#g-nome').focus(); return; }
+    const body = { nome, empresa: getE(), funcao: getF(), num: $('#g-num').value.trim(), ativo: $('#g-at').checked, ordem: p.ordem ?? 900 };
+    const ref = id ? S.db.collection('pessoas').doc(id) : S.db.collection('pessoas').doc();
+    closeDlg();
+    try { await ref.set(body); toast(id ? 'Guardado.' : `${nome} acrescentado à equipa.`); } catch (e) { fail(e); }
+  };
+  $('#pf').addEventListener('submit', e => { e.preventDefault(); save(); });
+  $('#pok2')?.addEventListener('click', save);
+}
+function renderEquipa() {
+  const emps = [...new Set(pessoaList().map(x => x.empresa).filter(Boolean))];
+  const sel = $('#efil');
+  const want = `<option value="">Todas as empresas</option>${emps.map(x => `<option ${x === S.efil ? 'selected' : ''}>${esc(x)}</option>`).join('')}`;
+  if (sel.dataset.h !== want) { sel.innerHTML = want; sel.dataset.h = want; }
+  $('#enew').hidden = !S.canWrite;
+  const q = $('#esearch').value.trim().toLowerCase();
+  if (!S.pLoaded) { $('#etab').innerHTML = '<div class="empty"><h2>A carregar…</h2></div>'; return; }
+  const list = pessoaList().filter(p => (!S.efil || p.empresa === S.efil) && (!q || `${p.nome} ${p.empresa} ${p.funcao} ${p.num}`.toLowerCase().includes(q)));
+  $('#etab').innerHTML = `<table class="stack"><thead><tr><th>Nome</th><th>Empresa</th><th>Função</th><th>Nº</th><th>Estado</th></tr></thead><tbody>${list.map(p => `<tr class="click${p.ativo === false ? ' off' : ''}" data-ep="${esc(p.id)}"><td><b>${esc(p.nome)}</b></td><td>${esc(p.empresa)}</td><td>${esc(p.funcao)}</td><td>${esc(p.num)}</td><td>${p.ativo === false ? 'Inativo' : 'Ativo'}</td></tr>`).join('')}</tbody></table>`;
+}
+$('#etab').addEventListener('click', e => { const r = e.target.closest('[data-ep]'); if (r) openPessoa(r.dataset.ep); });
+$('#efil').addEventListener('change', e => { S.efil = e.target.value; renderEquipa(); });
+$('#esearch').addEventListener('input', renderEquipa);
+$('#enew').addEventListener('click', () => openPessoa(null));
+
+// ---------- horas ----------
+function periods() {
+  const now = new Date(), y0 = 2027, y1 = Math.max(2028, now.getFullYear() + 1);
+  if (S.hp === 'ano') { const out = []; for (let y = y0; y <= y1; y++) out.push({ v: String(y), l: String(y), a: new Date(y,0,1), b: new Date(y,11,31) }); return out; }
+  if (S.hp === 'mes') { const out = []; for (let y = y0; y <= y1; y++) for (let m = 0; m < 12; m++) out.push({ v: `${y}-${m}`, l: `${MESL[m]} ${y}`, a: new Date(y,m,1), b: new Date(y,m+1,0) }); return out; }
+  const out = []; let d = monday(new Date(y0, 0, 1)); const end = new Date(y1, 11, 31);
+  while (d <= end) { const e = addD(d, 6); out.push({ v: key(d), l: `Semana ${isoWeek(d)} · ${ddmm(d)} a ${ddmm(e)}/${e.getFullYear()}`, a: d, b: e }); d = addD(d, 7); }
+  return out;
+}
+function defaultPeriod() {
+  const d = S.week;
+  if (S.hp === 'ano') return String(d.getFullYear());
+  if (S.hp === 'mes') return `${d.getFullYear()}-${d.getMonth()}`;
+  return key(d);
+}
+let hData = null, hSeq = 0;
+async function loadHoras() {
+  document.querySelectorAll('[data-p]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.p === S.hp)));
+  document.querySelectorAll('[data-m]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m === S.hm)));
+  const ps = periods();
+  if (!S.hval || !ps.some(p => p.v === S.hval)) S.hval = defaultPeriod();
+  $('#hper').innerHTML = ps.map(p => `<option value="${esc(p.v)}" ${p.v === S.hval ? 'selected' : ''}>${esc(p.l)}</option>`).join('');
+  const P = ps.find(p => p.v === S.hval);
+  const seq = ++hSeq;
+  $('#htab').innerHTML = '<div class="empty"><h2>A somar as horas…</h2></div>';
+  if (!S.db) return;
+  let snap;
+  try { snap = await S.db.collection('alocacoes').where('semana', '>=', key(addD(P.a, -6))).where('semana', '<=', key(P.b)).get(); }
+  catch (e) { if (seq === hSeq) $('#htab').innerHTML = '<div class="empty"><h2>Não foi possível ler as horas</h2><p>Tente de novo daqui a pouco.</p></div>'; return; }
+  if (seq !== hSeq) return;
+  const a = key(P.a), b = key(P.b);
+  const rows = []; // {pid, oid, wk, date, h}
+  for (const d of snap.docs) {
+    const v = d.data(); const ws = parse(v.semana);
+    for (const [k, h] of Object.entries(v.itens || {})) {
+      if (h == null) continue;
+      const [di, pid] = k.split('~'); const dt = key(addD(ws, +di));
+      if (dt < a || dt > b) continue;
+      rows.push({ pid, oid: v.obra, wk: v.semana, date: dt, h: +h });
+    }
+  }
+  hData = { P, rows };
+  renderHoras();
+}
+function renderHoras() {
+  if (!hData) return;
+  const { P, rows } = hData;
+  const tot = rows.reduce((s, r) => s + r.h, 0);
+  const pset = new Set(rows.map(r => r.pid)), oset = new Set(rows.map(r => r.oid));
+  const days = new Set(rows.map(r => r.pid + r.date)).size;
+  $('#hfigs').innerHTML = `<div><b class="acc">${fh(tot)} h</b><span>${esc(P.l)}</span></div><div><b>${pset.size}</b><span>pessoas com horas</span></div><div><b>${oset.size}</b><span>obras com horas</span></div><div><b>${days}</b><span>dias de trabalho marcados</span></div>`;
+  const obs = [...oset].map(id => S.obras.get(id) || { id, nome: 'Obra apagada' }).sort((x, y) => x.nome.localeCompare(y.nome));
+  const hsel = $('#hobra');
+  hsel.hidden = S.hm !== 'semana';
+  if (S.hm === 'semana') {
+    if (!S.hobra || !obs.some(o => o.id === S.hobra)) S.hobra = obs[0]?.id || '';
+    hsel.innerHTML = `<option value="">Todas as obras</option>` + obs.map(o => `<option value="${esc(o.id)}" ${o.id === S.hobra ? 'selected' : ''}>${esc(o.nome)}</option>`).join('');
+  }
+  if (!rows.length) { $('#htab').innerHTML = '<div class="empty"><h2>Sem horas neste período</h2><p>As horas aparecem aqui assim que se marcam pessoas no mapa da semana.</p></div>'; S.hTable = null; return; }
+  let cols, colKey;
+  if (S.hm === 'obra') { cols = obs.map(o => ({ k: o.id, l: o.nome })); colKey = r => r.oid; }
+  else {
+    const wks = [...new Set(rows.map(r => r.wk))].sort();
+    cols = wks.map(w => ({ k: w, l: 'Sem. ' + isoWeek(parse(w)) + ' · ' + ddmm(parse(w)) })); colKey = r => r.wk;
+  }
+  const R = S.hm === 'semana' && S.hobra ? rows.filter(r => r.oid === S.hobra) : rows;
+  const m = new Map();
+  for (const r of R) { if (!m.has(r.pid)) m.set(r.pid, new Map()); const x = m.get(r.pid); x.set(colKey(r), (x.get(colKey(r)) || 0) + r.h); }
+  const people = [...m.keys()].map(pid => ({ pid, p: S.pessoas.get(pid), t: [...m.get(pid).values()].reduce((a, b) => a + b, 0) })).sort((x, y) => y.t - x.t);
+  const used = cols.filter(c => people.some(pp => m.get(pp.pid).get(c.k)));
+  const max = Math.max(...people.map(x => x.t), 1);
+  const colT = used.map(c => people.reduce((s, pp) => s + (m.get(pp.pid).get(c.k) || 0), 0));
+  const gt = people.reduce((s, x) => s + x.t, 0);
+  S.hTable = { head: ['Nome', 'Empresa', ...used.map(c => c.l), 'Total'], body: people.map(pp => [pp.p?.nome || 'Pessoa removida', pp.p?.empresa || '', ...used.map(c => m.get(pp.pid).get(c.k) || 0), pp.t]), foot: ['Total', '', ...colT, gt], title: P.l };
+  $('#htab').innerHTML = `<table><thead><tr><th>Nome</th><th>Empresa</th>${used.map(c => `<th class="num">${esc(c.l)}</th>`).join('')}<th class="num">Total</th></tr></thead><tbody>${people.map(pp => `<tr><td><b>${esc(pp.p?.nome || 'Pessoa removida')}</b><div class="hbar" style="width:${(pp.t / max * 100).toFixed(1)}%"></div></td><td>${esc(pp.p?.empresa || '')}</td>${used.map(c => { const v = m.get(pp.pid).get(c.k) || 0; return `<td class="num${v ? '' : ' z'}">${v ? fh(v) : '·'}</td>`; }).join('')}<td class="num"><b>${fh(pp.t)}</b></td></tr>`).join('')}<tr class="totr"><td>Total</td><td></td>${colT.map(v => `<td class="num">${fh(v)}</td>`).join('')}<td class="num">${fh(gt)}</td></tr></tbody></table>`;
+}
+document.querySelectorAll('[data-p]').forEach(b => b.addEventListener('click', () => { S.hp = b.dataset.p; ls.set('hp', S.hp); S.hval = null; loadHoras(); }));
+document.querySelectorAll('[data-m]').forEach(b => b.addEventListener('click', () => { S.hm = b.dataset.m; document.querySelectorAll('[data-m]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.m === S.hm))); renderHoras(); }));
+$('#hper').addEventListener('change', e => { S.hval = e.target.value; loadHoras(); });
+$('#hobra').addEventListener('change', e => { S.hobra = e.target.value; renderHoras(); });
+
+// ---------- relatório Excel ----------
+const TPL = {"styles": "\u003cstyleSheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\">\u003cnumFmts count=\"5\">\u003cnumFmt numFmtId=\"164\" formatCode=\"#,##0.0\"/>\u003cnumFmt numFmtId=\"165\" formatCode=\"#,##0.0;-#,##0.0;&quot;&quot;\"/>\u003cnumFmt numFmtId=\"166\" formatCode=\"0.0%\"/>\u003cnumFmt numFmtId=\"167\" formatCode=\"dd/mm/yyyy\"/>\u003cnumFmt numFmtId=\"168\" formatCode=\"0.0;-0.0;&quot;&quot;\"/>\u003c/numFmts>\u003cfonts count=\"18\">\u003cfont>\u003cname val=\"Calibri\"/>\u003cfamily val=\"2\"/>\u003ccolor theme=\"1\"/>\u003csz val=\"11\"/>\u003cscheme val=\"minor\"/>\u003c/font>\u003cfont>\u003cb val=\"1\"/>\u003ccolor rgb=\"00FFFFFF\"/>\u003csz val=\"14\"/>\u003c/font>\u003cfont>\u003ccolor rgb=\"00595959\"/>\u003csz val=\"10\"/>\u003c/font>\u003cfont>\u003cb val=\"1\"/>\u003ccolor rgb=\"001F3864\"/>\u003csz val=\"20\"/>\u003c/font>\u003cfont>\u003ccolor rgb=\"00404040\"/>\u003csz val=\"9\"/>\u003c/font>\u003cfont>\u003cb val=\"1\"/>\u003ccolor rgb=\"001F3864\"/>\u003csz val=\"12\"/>\u003c/font>\u003cfont>\u003cb val=\"1\"/>\u003csz val=\"10\"/>\u003c/font>\u003cfont>\u003csz val=\"10\"/>\u003c/font>\u003cfont>\u003cb val=\"1\"/>\u003ccolor rgb=\"00FFFFFF\"/>\u003csz val=\"16\"/>\u003c/font>\u003cfont>\u003cb val=\"1\"/>\u003ccolor rgb=\"00FFFFFF\"/>\u003csz val=\"11\"/>\u003c/font>\u003cfont>\u003cb val=\"1\"/>\u003csz val=\"9\"/>\u003c/font>\u003cfont>\u003csz val=\"9\"/>\u003c/font>\u003cfont>\u003cb val=\"1\"/>\u003ccolor rgb=\"001F5F7C\"/>\u003csz val=\"9\"/>\u003c/font>\u003cfont>\u003cb val=\"1\"/>\u003ccolor rgb=\"008A5300\"/>\u003csz val=\"9\"/>\u003c/font>\u003cfont>\u003cb val=\"1\"/>\u003ccolor rgb=\"00595959\"/>\u003csz val=\"9\"/>\u003c/font>\u003cfont>\u003cb val=\"1\"/>\u003csz val=\"8\"/>\u003c/font>\u003cfont>\u003cb val=\"1\"/>\u003ccolor rgb=\"009C0006\"/>\u003csz val=\"10\"/>\u003c/font>\u003cfont>\u003cb val=\"1\"/>\u003ccolor rgb=\"009C0006\"/>\u003csz val=\"9\"/>\u003c/font>\u003c/fonts>\u003cfills count=\"11\">\u003cfill>\u003cpatternFill/>\u003c/fill>\u003cfill>\u003cpatternFill patternType=\"gray125\"/>\u003c/fill>\u003cfill>\u003cpatternFill patternType=\"solid\">\u003cfgColor rgb=\"001F3864\"/>\u003cbgColor rgb=\"001F3864\"/>\u003c/patternFill>\u003c/fill>\u003cfill>\u003cpatternFill patternType=\"solid\">\u003cfgColor rgb=\"00DDEBF7\"/>\u003cbgColor rgb=\"00DDEBF7\"/>\u003c/patternFill>\u003c/fill>\u003cfill>\u003cpatternFill patternType=\"solid\">\u003cfgColor rgb=\"00BDD7EE\"/>\u003cbgColor rgb=\"00BDD7EE\"/>\u003c/patternFill>\u003c/fill>\u003cfill>\u003cpatternFill patternType=\"solid\">\u003cfgColor rgb=\"00D9EAF2\"/>\u003cbgColor rgb=\"00D9EAF2\"/>\u003c/patternFill>\u003c/fill>\u003cfill>\u003cpatternFill patternType=\"solid\">\u003cfgColor rgb=\"00FFF0D1\"/>\u003cbgColor rgb=\"00FFF0D1\"/>\u003c/patternFill>\u003c/fill>\u003cfill>\u003cpatternFill patternType=\"solid\">\u003cfgColor rgb=\"00E6E6E6\"/>\u003cbgColor rgb=\"00E6E6E6\"/>\u003c/patternFill>\u003c/fill>\u003cfill>\u003cpatternFill patternType=\"solid\">\u003cfgColor rgb=\"00D9D9D9\"/>\u003cbgColor rgb=\"00D9D9D9\"/>\u003c/patternFill>\u003c/fill>\u003cfill>\u003cpatternFill patternType=\"solid\">\u003cfgColor rgb=\"00FFD966\"/>\u003cbgColor rgb=\"00FFD966\"/>\u003c/patternFill>\u003c/fill>\u003cfill>\u003cpatternFill patternType=\"solid\">\u003cfgColor rgb=\"00FFC7CE\"/>\u003cbgColor rgb=\"00FFC7CE\"/>\u003c/patternFill>\u003c/fill>\u003c/fills>\u003cborders count=\"3\">\u003cborder>\u003cleft/>\u003cright/>\u003ctop/>\u003cbottom/>\u003cdiagonal/>\u003c/border>\u003cborder>\u003cleft style=\"thin\">\u003ccolor rgb=\"008C8C8C\"/>\u003c/left>\u003cright style=\"thin\">\u003ccolor rgb=\"008C8C8C\"/>\u003c/right>\u003ctop style=\"thin\">\u003ccolor rgb=\"008C8C8C\"/>\u003c/top>\u003cbottom style=\"thin\">\u003ccolor rgb=\"008C8C8C\"/>\u003c/bottom>\u003c/border>\u003cborder>\u003cleft style=\"thin\">\u003ccolor rgb=\"008C8C8C\"/>\u003c/left>\u003cright style=\"thin\">\u003ccolor rgb=\"008C8C8C\"/>\u003c/right>\u003ctop style=\"medium\">\u003ccolor rgb=\"00000000\"/>\u003c/top>\u003cbottom style=\"thin\">\u003ccolor rgb=\"008C8C8C\"/>\u003c/bottom>\u003c/border>\u003c/borders>\u003ccellStyleXfs count=\"1\">\u003cxf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\"/>\u003c/cellStyleXfs>\u003ccellXfs count=\"41\">\u003cxf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" pivotButton=\"0\" quotePrefix=\"0\" xfId=\"0\"/>\u003cxf numFmtId=\"0\" fontId=\"1\" fillId=\"2\" borderId=\"0\" applyAlignment=\"1\" pivotButton=\"0\" quotePrefix=\"0\" xfId=\"0\">\u003calignment horizontal=\"left\" vertical=\"center\" wrapText=\"1\"/>\u003c/xf>\u003cxf numFmtId=\"0\" fontId=\"2\" fillId=\"0\" borderId=\"0\" applyAlignment=\"1\" pivotButton=\"0\" quotePrefix=\"0\" xfId=\"0\">\u003calignment horizontal=\"left\" vertical=\"center\"/>\u003c/xf>\u003cxf numFmtId=\"0\" fontId=\"3\" fillId=\"3\" borderId=\"1\" applyAlignment=\"1\" pivotButton=\"0\" quotePrefix=\"0\" xfId=\"0\">\u003calignment horizontal=\"center\" vertical=\"center\" wrapText=\"1\"/>\u003c/xf>\u003cxf numFmtId=\"164\" fontId=\"3\" fillId=\"3\" borderId=\"1\" applyAlignment=\"1\" pivotButton=\"0\" quotePrefix=\"0\" xfId=\"0\">\u003calignment horizontal=\"center\" vertical=\"center\" wrapText=\"1\"/>\u003c/xf>\u003cxf numFmtId=\"9\" fontId=\"3\" fillId=\"3\" borderId=\"1\" applyAlignment=\"1\" pivotButton=\"0\" quotePrefix=\"0\" xfId=\"0\">\u003calignment horizontal=\"center\" vertical=\"center\" wrapText=\"1\"/>\u003c/xf>\u003cxf numFmtId=\"0\" fontId=\"4\" fillId=\"0\" borderId=\"1\" applyAlignment=\"1\" pivotButton=\"0\" quotePrefix=\"0\" xfId=\"0\">\u003calignment horizontal=\"center\" vertical=\"center\" wrapText=\"1\"/>\u003c/xf>\u003cxf numFmtId=\"0\" fontId=\"5\" fillId=\"0\" borderId=\"0\" pivotButton=\"0\" quotePrefix=\"0\" xfId=\"0\"/>\u003cxf numFmtId=\"0\" fontId=\"6\" fillId=\"4\" borderId=\"1\" applyAlignment=\"1\" pivotButton=\"0\" quotePrefix=\"0\" xfId=\"0\">\u003calignment horizontal=\"center\" vertical=\"center\" wrapText=\"1\"/>\u003c/xf>\u003cxf numFmtId=\"0\" fontId=\"7\" fillId=\"0\" borderId=\"1\" applyAlignment=\"1\" pivotButton=\"0\" quotePrefix=\"0\" xfId=\"0\">\u003calignment horizontal=\"left\" vertical=\"center\" wrapText=\"1\"/>\u003c/xf>\u003cxf numFmtId=\"0\" fontId=\"6\" fillId=\"0\" borderId=\"1\" applyAlignment=\"1\" pivotButton=\"0\" quotePrefix=\"0\" xfId=\"0\">\u003calignment horizontal=\"left\" vertical=\"center\" wrapText=\"1\"/>\u003c/xf>\u003cxf numFmtId=\"0\" fontId=\"7\" fillId=\"0\" borderId=\"1\" applyAlignment=\"1\" pivotButton=\"0\" quotePrefix=\"0\" xfId=\"0\">\u003calignment horizontal=\"center\" vertical=\"center\" wrapText=\"1\"/>\u003c/xf>\u003cxf numFmtId=\"165\" fontId=\"7\" fillId=\"0\" borderId=\"1\" applyAlignment=\"1\" pivotButton=\"0\" quotePrefix=\"0\" xfId=\"0\">\u003calignment horizontal=\"right\" vertical=\"center\"/>\u003c/xf>\u003cxf numFmtId=\"1\" fontId=\"7\" fillId=\"0\" borderId=\"1\" applyAlignment=\"1\" pivotButton=\"0\" quotePrefix=\"0\" xfId=\"0\">\u003calignment horizontal=\"right\" vertical=\"center\"/>\u003c/xf>\u003cxf numFmtId=\"166\" fontId=\"7\" fillId=\"0\" borderId=\"1\" applyAlignment=\"1\" pivotButton=\"0\" quotePrefix=\"0\" xfId=\"0\">\u003calignment horizontal=\"right\" vertical=\"center\"/>\u003c/xf>\u003cxf numFmtId=\"167\" fontId=\"7\" fillId=\"0\" borderId=\"1\" applyAlignment=\"1\" pivotButton=\"0\" quotePrefix=\"0\" xfId=\"0\">\u003calignment horizontal=\"center\" vertical=\"center\" wrapText=\"1\"/>\u003c/xf>\u003cxf numFmtId=\"0\" fontId=\"6\" fillId=\"4\" borderId=\"1\" applyAlignment=\"1\" pivotButton=\"0\" quotePrefix=\"0\" xfId=\"0\">\u003calignment horizontal=\"left\" vertical=\"center\" wrapText=\"1\"/>\u003c/xf>\u003cxf numFmtId=\"164\" fontId=\"6\" fillId=\"4\" borderId=\"1\" applyAlignment=\"1\" pivotButton=\"0\" quotePrefix=\"0\" xfId=\"0\">\u003calignment horizontal=\"right\" vertical=\"center\"/>\u003c/xf>\u003cxf numFmtId=\"0\" fontId=\"8\" fillId=\"2\" borderId=\"1\" applyAlignment=\"1\" pivotButton=\"0\" quotePrefix=\"0\" xfId=\"0\">\u003calignment horizontal=\"center\" vertical=\"center\" wrapText=\"1\"/>\u003c/xf>\u003cxf numFmtId=\"0\" fontId=\"9\" fillId=\"2\" borderId=\"1\" applyAlignment=\"1\" pivotButton=\"0\" quotePrefix=\"0\" xfId=\"0\">\u003calignment horizontal=\"center\" vertical=\"center\" wrapText=\"1\"/>\u003c/xf>\u003cxf numFmtId=\"0\" fontId=\"10\" fillId=\"4\" borderId=\"1\" applyAlignment=\"1\" pivotButton=\"0\" quotePrefix=\"0\" xfId=\"0\">\u003calignment horizontal=\"center\" vertical=\"center\" wrapText=\"1\"/>\u003c/xf>\u003cxf numFmtId=\"0\" fontId=\"11\" fillId=\"3\" borderId=\"1\" applyAlignment=\"1\" pivotButton=\"0\" quotePrefix=\"0\" xfId=\"0\">\u003calignment horizontal=\"center\" vertical=\"center\" wrapText=\"1\"/>\u003c/xf>\u003cxf numFmtId=\"0\" fontId=\"6\" fillId=\"3\" borderId=\"1\" applyAlignment=\"1\" pivotButton=\"0\" quotePrefix=\"0\" xfId=\"0\">\u003calignment horizontal=\"center\" vertical=\"center\" wrapText=\"1\"/>\u003c/xf>\u003cxf numFmtId=\"0\" fontId=\"12\" fillId=\"5\" borderId=\"1\" applyAlignment=\"1\" pivotButton=\"0\" quotePrefix=\"0\" xfId=\"0\">\u003calignment horizontal=\"center\" vertical=\"center\" wrapText=\"1\"/>\u003c/xf>\u003cxf numFmtId=\"0\" fontId=\"13\" fillId=\"6\" borderId=\"1\" applyAlignment=\"1\" pivotButton=\"0\" quotePrefix=\"0\" xfId=\"0\">\u003calignment horizontal=\"center\" vertical=\"center\" wrapText=\"1\"/>\u003c/xf>\u003cxf numFmtId=\"0\" fontId=\"14\" fillId=\"7\" borderId=\"1\" applyAlignment=\"1\" pivotButton=\"0\" quotePrefix=\"0\" xfId=\"0\">\u003calignment horizontal=\"center\" vertical=\"center\" wrapText=\"1\"/>\u003c/xf>\u003cxf numFmtId=\"0\" fontId=\"15\" fillId=\"4\" borderId=\"1\" applyAlignment=\"1\" pivotButton=\"0\" quotePrefix=\"0\" xfId=\"0\">\u003calignment horizontal=\"center\" vertical=\"center\" wrapText=\"1\"/>\u003c/xf>\u003cxf numFmtId=\"0\" fontId=\"6\" fillId=\"4\" borderId=\"2\" applyAlignment=\"1\" pivotButton=\"0\" quotePrefix=\"0\" xfId=\"0\">\u003calignment horizontal=\"center\" vertical=\"center\" wrapText=\"1\"/>\u003c/xf>\u003cxf numFmtId=\"0\" fontId=\"6\" fillId=\"8\" borderId=\"2\" applyAlignment=\"1\" pivotButton=\"0\" quotePrefix=\"0\" xfId=\"0\">\u003calignment horizontal=\"center\" vertical=\"center\" wrapText=\"1\"/>\u003c/xf>\u003cxf numFmtId=\"168\" fontId=\"7\" fillId=\"0\" borderId=\"1\" applyAlignment=\"1\" pivotButton=\"0\" quotePrefix=\"0\" xfId=\"0\">\u003calignment horizontal=\"center\" vertical=\"center\" wrapText=\"1\"/>\u003c/xf>\u003cxf numFmtId=\"0\" fontId=\"7\" fillId=\"0\" borderId=\"2\" applyAlignment=\"1\" pivotButton=\"0\" quotePrefix=\"0\" xfId=\"0\">\u003calignment horizontal=\"center\" vertical=\"center\" wrapText=\"1\"/>\u003c/xf>\u003cxf numFmtId=\"168\" fontId=\"7\" fillId=\"0\" borderId=\"2\" applyAlignment=\"1\" pivotButton=\"0\" quotePrefix=\"0\" xfId=\"0\">\u003calignment horizontal=\"center\" vertical=\"center\" wrapText=\"1\"/>\u003c/xf>\u003cxf numFmtId=\"0\" fontId=\"6\" fillId=\"9\" borderId=\"1\" applyAlignment=\"1\" pivotButton=\"0\" quotePrefix=\"0\" xfId=\"0\">\u003calignment horizontal=\"center\" vertical=\"center\" wrapText=\"1\"/>\u003c/xf>\u003cxf numFmtId=\"168\" fontId=\"6\" fillId=\"9\" borderId=\"1\" applyAlignment=\"1\" pivotButton=\"0\" quotePrefix=\"0\" xfId=\"0\">\u003calignment horizontal=\"center\" vertical=\"center\" wrapText=\"1\"/>\u003c/xf>\u003cxf numFmtId=\"0\" fontId=\"6\" fillId=\"9\" borderId=\"2\" applyAlignment=\"1\" pivotButton=\"0\" quotePrefix=\"0\" xfId=\"0\">\u003calignment horizontal=\"center\" vertical=\"center\" wrapText=\"1\"/>\u003c/xf>\u003cxf numFmtId=\"168\" fontId=\"6\" fillId=\"9\" borderId=\"2\" applyAlignment=\"1\" pivotButton=\"0\" quotePrefix=\"0\" xfId=\"0\">\u003calignment horizontal=\"center\" vertical=\"center\" wrapText=\"1\"/>\u003c/xf>\u003cxf numFmtId=\"0\" fontId=\"16\" fillId=\"10\" borderId=\"1\" applyAlignment=\"1\" pivotButton=\"0\" quotePrefix=\"0\" xfId=\"0\">\u003calignment horizontal=\"center\" vertical=\"center\" wrapText=\"1\"/>\u003c/xf>\u003cxf numFmtId=\"0\" fontId=\"16\" fillId=\"10\" borderId=\"2\" applyAlignment=\"1\" pivotButton=\"0\" quotePrefix=\"0\" xfId=\"0\">\u003calignment horizontal=\"center\" vertical=\"center\" wrapText=\"1\"/>\u003c/xf>\u003cxf numFmtId=\"165\" fontId=\"6\" fillId=\"4\" borderId=\"2\" applyAlignment=\"1\" pivotButton=\"0\" quotePrefix=\"0\" xfId=\"0\">\u003calignment horizontal=\"center\" vertical=\"center\" wrapText=\"1\"/>\u003c/xf>\u003cxf numFmtId=\"0\" fontId=\"10\" fillId=\"9\" borderId=\"1\" applyAlignment=\"1\" pivotButton=\"0\" quotePrefix=\"0\" xfId=\"0\">\u003calignment horizontal=\"center\" vertical=\"center\" wrapText=\"1\"/>\u003c/xf>\u003cxf numFmtId=\"0\" fontId=\"17\" fillId=\"10\" borderId=\"1\" applyAlignment=\"1\" pivotButton=\"0\" quotePrefix=\"0\" xfId=\"0\">\u003calignment horizontal=\"center\" vertical=\"center\" wrapText=\"1\"/>\u003c/xf>\u003c/cellXfs>\u003ccellStyles count=\"1\">\u003ccellStyle name=\"Normal\" xfId=\"0\" builtinId=\"0\" hidden=\"0\"/>\u003c/cellStyles>\u003ctableStyles count=\"0\" defaultTableStyle=\"TableStyleMedium9\" defaultPivotStyle=\"PivotStyleLight16\"/>\u003ccolors>\u003cindexedColors>\u003crgbColor rgb=\"00000000\"/>\u003crgbColor rgb=\"00FFFFFF\"/>\u003crgbColor rgb=\"00FF0000\"/>\u003crgbColor rgb=\"0000FF00\"/>\u003crgbColor rgb=\"000000FF\"/>\u003crgbColor rgb=\"00FFFF00\"/>\u003crgbColor rgb=\"00FF00FF\"/>\u003crgbColor rgb=\"0000FFFF\"/>\u003crgbColor rgb=\"00000000\"/>\u003crgbColor rgb=\"00FFFFFF\"/>\u003crgbColor rgb=\"00FF0000\"/>\u003crgbColor rgb=\"0000FF00\"/>\u003crgbColor rgb=\"000000FF\"/>\u003crgbColor rgb=\"00FFFF00\"/>\u003crgbColor rgb=\"00FF00FF\"/>\u003crgbColor rgb=\"0000FFFF\"/>\u003crgbColor rgb=\"00800000\"/>\u003crgbColor rgb=\"00008000\"/>\u003crgbColor rgb=\"00000080\"/>\u003crgbColor rgb=\"00808000\"/>\u003crgbColor rgb=\"00800080\"/>\u003crgbColor rgb=\"00008080\"/>\u003crgbColor rgb=\"00C0C0C0\"/>\u003crgbColor rgb=\"00808080\"/>\u003crgbColor rgb=\"009999FF\"/>\u003crgbColor rgb=\"00993366\"/>\u003crgbColor rgb=\"00FFFFCC\"/>\u003crgbColor rgb=\"00CCFFFF\"/>\u003crgbColor rgb=\"00660066\"/>\u003crgbColor rgb=\"00FF8080\"/>\u003crgbColor rgb=\"000066CC\"/>\u003crgbColor rgb=\"00CCCCFF\"/>\u003crgbColor rgb=\"00000080\"/>\u003crgbColor rgb=\"00FF00FF\"/>\u003crgbColor rgb=\"00FFFF00\"/>\u003crgbColor rgb=\"0000FFFF\"/>\u003crgbColor rgb=\"00800080\"/>\u003crgbColor rgb=\"00800000\"/>\u003crgbColor rgb=\"00008080\"/>\u003crgbColor rgb=\"000000FF\"/>\u003crgbColor rgb=\"0000CCFF\"/>\u003crgbColor rgb=\"00CCFFFF\"/>\u003crgbColor rgb=\"00CCFFCC\"/>\u003crgbColor rgb=\"00FFFF99\"/>\u003crgbColor rgb=\"0099CCFF\"/>\u003crgbColor rgb=\"00FF99CC\"/>\u003crgbColor rgb=\"00CC99FF\"/>\u003crgbColor rgb=\"00FFCC99\"/>\u003crgbColor rgb=\"003366FF\"/>\u003crgbColor rgb=\"0033CCCC\"/>\u003crgbColor rgb=\"0099CC00\"/>\u003crgbColor rgb=\"00FFCC00\"/>\u003crgbColor rgb=\"00FF9900\"/>\u003crgbColor rgb=\"00FF6600\"/>\u003crgbColor rgb=\"00666699\"/>\u003crgbColor rgb=\"00969696\"/>\u003crgbColor rgb=\"00003366\"/>\u003crgbColor rgb=\"00339966\"/>\u003crgbColor rgb=\"00003300\"/>\u003crgbColor rgb=\"00333300\"/>\u003crgbColor rgb=\"00993300\"/>\u003crgbColor rgb=\"00993366\"/>\u003crgbColor rgb=\"00333399\"/>\u003crgbColor rgb=\"00333333\"/>\u003c/indexedColors>\u003c/colors>\u003c/styleSheet>", "theme": "\u003c?xml version=\"1.0\"?>\n\u003ca:theme xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" name=\"Office Theme\">\n  \u003ca:themeElements>\n    \u003ca:clrScheme name=\"Office\">\n      \u003ca:dk1>\n        \u003ca:sysClr val=\"windowText\" lastClr=\"000000\"/>\n      \u003c/a:dk1>\n      \u003ca:lt1>\n        \u003ca:sysClr val=\"window\" lastClr=\"FFFFFF\"/>\n      \u003c/a:lt1>\n      \u003ca:dk2>\n        \u003ca:srgbClr val=\"1F497D\"/>\n      \u003c/a:dk2>\n      \u003ca:lt2>\n        \u003ca:srgbClr val=\"EEECE1\"/>\n      \u003c/a:lt2>\n      \u003ca:accent1>\n        \u003ca:srgbClr val=\"4F81BD\"/>\n      \u003c/a:accent1>\n      \u003ca:accent2>\n        \u003ca:srgbClr val=\"C0504D\"/>\n      \u003c/a:accent2>\n      \u003ca:accent3>\n        \u003ca:srgbClr val=\"9BBB59\"/>\n      \u003c/a:accent3>\n      \u003ca:accent4>\n        \u003ca:srgbClr val=\"8064A2\"/>\n      \u003c/a:accent4>\n      \u003ca:accent5>\n        \u003ca:srgbClr val=\"4BACC6\"/>\n      \u003c/a:accent5>\n      \u003ca:accent6>\n        \u003ca:srgbClr val=\"F79646\"/>\n      \u003c/a:accent6>\n      \u003ca:hlink>\n        \u003ca:srgbClr val=\"0000FF\"/>\n      \u003c/a:hlink>\n      \u003ca:folHlink>\n        \u003ca:srgbClr val=\"800080\"/>\n      \u003c/a:folHlink>\n    \u003c/a:clrScheme>\n    \u003ca:fontScheme name=\"Office\">\n      \u003ca:majorFont>\n        \u003ca:latin typeface=\"Cambria\"/>\n        \u003ca:ea typeface=\"\"/>\n        \u003ca:cs typeface=\"\"/>\n        \u003ca:font script=\"Jpan\" typeface=\"&#xFF2D;&#xFF33; &#xFF30;&#x30B4;&#x30B7;&#x30C3;&#x30AF;\"/>\n        \u003ca:font script=\"Hang\" typeface=\"&#xB9D1;&#xC740; &#xACE0;&#xB515;\"/>\n        \u003ca:font script=\"Hans\" typeface=\"&#x5B8B;&#x4F53;\"/>\n        \u003ca:font script=\"Hant\" typeface=\"&#x65B0;&#x7D30;&#x660E;&#x9AD4;\"/>\n        \u003ca:font script=\"Arab\" typeface=\"Times New Roman\"/>\n        \u003ca:font script=\"Hebr\" typeface=\"Times New Roman\"/>\n        \u003ca:font script=\"Thai\" typeface=\"Tahoma\"/>\n        \u003ca:font script=\"Ethi\" typeface=\"Nyala\"/>\n        \u003ca:font script=\"Beng\" typeface=\"Vrinda\"/>\n        \u003ca:font script=\"Gujr\" typeface=\"Shruti\"/>\n        \u003ca:font script=\"Khmr\" typeface=\"MoolBoran\"/>\n        \u003ca:font script=\"Knda\" typeface=\"Tunga\"/>\n        \u003ca:font script=\"Guru\" typeface=\"Raavi\"/>\n        \u003ca:font script=\"Cans\" typeface=\"Euphemia\"/>\n        \u003ca:font script=\"Cher\" typeface=\"Plantagenet Cherokee\"/>\n        \u003ca:font script=\"Yiii\" typeface=\"Microsoft Yi Baiti\"/>\n        \u003ca:font script=\"Tibt\" typeface=\"Microsoft Himalaya\"/>\n        \u003ca:font script=\"Thaa\" typeface=\"MV Boli\"/>\n        \u003ca:font script=\"Deva\" typeface=\"Mangal\"/>\n        \u003ca:font script=\"Telu\" typeface=\"Gautami\"/>\n        \u003ca:font script=\"Taml\" typeface=\"Latha\"/>\n        \u003ca:font script=\"Syrc\" typeface=\"Estrangelo Edessa\"/>\n        \u003ca:font script=\"Orya\" typeface=\"Kalinga\"/>\n        \u003ca:font script=\"Mlym\" typeface=\"Kartika\"/>\n        \u003ca:font script=\"Laoo\" typeface=\"DokChampa\"/>\n        \u003ca:font script=\"Sinh\" typeface=\"Iskoola Pota\"/>\n        \u003ca:font script=\"Mong\" typeface=\"Mongolian Baiti\"/>\n        \u003ca:font script=\"Viet\" typeface=\"Times New Roman\"/>\n        \u003ca:font script=\"Uigh\" typeface=\"Microsoft Uighur\"/>\n      \u003c/a:majorFont>\n      \u003ca:minorFont>\n        \u003ca:latin typeface=\"Calibri\"/>\n        \u003ca:ea typeface=\"\"/>\n        \u003ca:cs typeface=\"\"/>\n        \u003ca:font script=\"Jpan\" typeface=\"&#xFF2D;&#xFF33; &#xFF30;&#x30B4;&#x30B7;&#x30C3;&#x30AF;\"/>\n        \u003ca:font script=\"Hang\" typeface=\"&#xB9D1;&#xC740; &#xACE0;&#xB515;\"/>\n        \u003ca:font script=\"Hans\" typeface=\"&#x5B8B;&#x4F53;\"/>\n        \u003ca:font script=\"Hant\" typeface=\"&#x65B0;&#x7D30;&#x660E;&#x9AD4;\"/>\n        \u003ca:font script=\"Arab\" typeface=\"Arial\"/>\n        \u003ca:font script=\"Hebr\" typeface=\"Arial\"/>\n        \u003ca:font script=\"Thai\" typeface=\"Tahoma\"/>\n        \u003ca:font script=\"Ethi\" typeface=\"Nyala\"/>\n        \u003ca:font script=\"Beng\" typeface=\"Vrinda\"/>\n        \u003ca:font script=\"Gujr\" typeface=\"Shruti\"/>\n        \u003ca:font script=\"Khmr\" typeface=\"DaunPenh\"/>\n        \u003ca:font script=\"Knda\" typeface=\"Tunga\"/>\n        \u003ca:font script=\"Guru\" typeface=\"Raavi\"/>\n        \u003ca:font script=\"Cans\" typeface=\"Euphemia\"/>\n        \u003ca:font script=\"Cher\" typeface=\"Plantagenet Cherokee\"/>\n        \u003ca:font script=\"Yiii\" typeface=\"Microsoft Yi Baiti\"/>\n        \u003ca:font script=\"Tibt\" typeface=\"Microsoft Himalaya\"/>\n        \u003ca:font script=\"Thaa\" typeface=\"MV Boli\"/>\n        \u003ca:font script=\"Deva\" typeface=\"Mangal\"/>\n        \u003ca:font script=\"Telu\" typeface=\"Gautami\"/>\n        \u003ca:font script=\"Taml\" typeface=\"Latha\"/>\n        \u003ca:font script=\"Syrc\" typeface=\"Estrangelo Edessa\"/>\n        \u003ca:font script=\"Orya\" typeface=\"Kalinga\"/>\n        \u003ca:font script=\"Mlym\" typeface=\"Kartika\"/>\n        \u003ca:font script=\"Laoo\" typeface=\"DokChampa\"/>\n        \u003ca:font script=\"Sinh\" typeface=\"Iskoola Pota\"/>\n        \u003ca:font script=\"Mong\" typeface=\"Mongolian Baiti\"/>\n        \u003ca:font script=\"Viet\" typeface=\"Arial\"/>\n        \u003ca:font script=\"Uigh\" typeface=\"Microsoft Uighur\"/>\n      \u003c/a:minorFont>\n    \u003c/a:fontScheme>\n    \u003ca:fmtScheme name=\"Office\">\n      \u003ca:fillStyleLst>\n        \u003ca:solidFill>\n          \u003ca:schemeClr val=\"phClr\"/>\n        \u003c/a:solidFill>\n        \u003ca:gradFill rotWithShape=\"1\">\n          \u003ca:gsLst>\n            \u003ca:gs pos=\"0\">\n              \u003ca:schemeClr val=\"phClr\">\n                \u003ca:tint val=\"50000\"/>\n                \u003ca:satMod val=\"300000\"/>\n              \u003c/a:schemeClr>\n            \u003c/a:gs>\n            \u003ca:gs pos=\"35000\">\n              \u003ca:schemeClr val=\"phClr\">\n                \u003ca:tint val=\"37000\"/>\n                \u003ca:satMod val=\"300000\"/>\n              \u003c/a:schemeClr>\n            \u003c/a:gs>\n            \u003ca:gs pos=\"100000\">\n              \u003ca:schemeClr val=\"phClr\">\n                \u003ca:tint val=\"15000\"/>\n                \u003ca:satMod val=\"350000\"/>\n              \u003c/a:schemeClr>\n            \u003c/a:gs>\n          \u003c/a:gsLst>\n          \u003ca:lin ang=\"16200000\" scaled=\"1\"/>\n        \u003c/a:gradFill>\n        \u003ca:gradFill rotWithShape=\"1\">\n          \u003ca:gsLst>\n            \u003ca:gs pos=\"0\">\n              \u003ca:schemeClr val=\"phClr\">\n                \u003ca:shade val=\"51000\"/>\n                \u003ca:satMod val=\"130000\"/>\n              \u003c/a:schemeClr>\n            \u003c/a:gs>\n            \u003ca:gs pos=\"80000\">\n              \u003ca:schemeClr val=\"phClr\">\n                \u003ca:shade val=\"93000\"/>\n                \u003ca:satMod val=\"130000\"/>\n              \u003c/a:schemeClr>\n            \u003c/a:gs>\n            \u003ca:gs pos=\"100000\">\n              \u003ca:schemeClr val=\"phClr\">\n                \u003ca:shade val=\"94000\"/>\n                \u003ca:satMod val=\"135000\"/>\n              \u003c/a:schemeClr>\n            \u003c/a:gs>\n          \u003c/a:gsLst>\n          \u003ca:lin ang=\"16200000\" scaled=\"0\"/>\n        \u003c/a:gradFill>\n      \u003c/a:fillStyleLst>\n      \u003ca:lnStyleLst>\n        \u003ca:ln w=\"9525\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\">\n          \u003ca:solidFill>\n            \u003ca:schemeClr val=\"phClr\">\n              \u003ca:shade val=\"95000\"/>\n              \u003ca:satMod val=\"105000\"/>\n            \u003c/a:schemeClr>\n          \u003c/a:solidFill>\n          \u003ca:prstDash val=\"solid\"/>\n        \u003c/a:ln>\n        \u003ca:ln w=\"25400\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\">\n          \u003ca:solidFill>\n            \u003ca:schemeClr val=\"phClr\"/>\n          \u003c/a:solidFill>\n          \u003ca:prstDash val=\"solid\"/>\n        \u003c/a:ln>\n        \u003ca:ln w=\"38100\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\">\n          \u003ca:solidFill>\n            \u003ca:schemeClr val=\"phClr\"/>\n          \u003c/a:solidFill>\n          \u003ca:prstDash val=\"solid\"/>\n        \u003c/a:ln>\n      \u003c/a:lnStyleLst>\n      \u003ca:effectStyleLst>\n        \u003ca:effectStyle>\n          \u003ca:effectLst>\n            \u003ca:outerShdw blurRad=\"40000\" dist=\"20000\" dir=\"5400000\" rotWithShape=\"0\">\n              \u003ca:srgbClr val=\"000000\">\n                \u003ca:alpha val=\"38000\"/>\n              \u003c/a:srgbClr>\n            \u003c/a:outerShdw>\n          \u003c/a:effectLst>\n        \u003c/a:effectStyle>\n        \u003ca:effectStyle>\n          \u003ca:effectLst>\n            \u003ca:outerShdw blurRad=\"40000\" dist=\"23000\" dir=\"5400000\" rotWithShape=\"0\">\n              \u003ca:srgbClr val=\"000000\">\n                \u003ca:alpha val=\"35000\"/>\n              \u003c/a:srgbClr>\n            \u003c/a:outerShdw>\n          \u003c/a:effectLst>\n        \u003c/a:effectStyle>\n        \u003ca:effectStyle>\n          \u003ca:effectLst>\n            \u003ca:outerShdw blurRad=\"40000\" dist=\"23000\" dir=\"5400000\" rotWithShape=\"0\">\n              \u003ca:srgbClr val=\"000000\">\n                \u003ca:alpha val=\"35000\"/>\n              \u003c/a:srgbClr>\n            \u003c/a:outerShdw>\n          \u003c/a:effectLst>\n          \u003ca:scene3d>\n            \u003ca:camera prst=\"orthographicFront\">\n              \u003ca:rot lat=\"0\" lon=\"0\" rev=\"0\"/>\n            \u003c/a:camera>\n            \u003ca:lightRig rig=\"threePt\" dir=\"t\">\n              \u003ca:rot lat=\"0\" lon=\"0\" rev=\"1200000\"/>\n            \u003c/a:lightRig>\n          \u003c/a:scene3d>\n          \u003ca:sp3d>\n            \u003ca:bevelT w=\"63500\" h=\"25400\"/>\n          \u003c/a:sp3d>\n        \u003c/a:effectStyle>\n      \u003c/a:effectStyleLst>\n      \u003ca:bgFillStyleLst>\n        \u003ca:solidFill>\n          \u003ca:schemeClr val=\"phClr\"/>\n        \u003c/a:solidFill>\n        \u003ca:gradFill rotWithShape=\"1\">\n          \u003ca:gsLst>\n            \u003ca:gs pos=\"0\">\n              \u003ca:schemeClr val=\"phClr\">\n                \u003ca:tint val=\"40000\"/>\n                \u003ca:satMod val=\"350000\"/>\n              \u003c/a:schemeClr>\n            \u003c/a:gs>\n            \u003ca:gs pos=\"40000\">\n              \u003ca:schemeClr val=\"phClr\">\n                \u003ca:tint val=\"45000\"/>\n                \u003ca:shade val=\"99000\"/>\n                \u003ca:satMod val=\"350000\"/>\n              \u003c/a:schemeClr>\n            \u003c/a:gs>\n            \u003ca:gs pos=\"100000\">\n              \u003ca:schemeClr val=\"phClr\">\n                \u003ca:shade val=\"20000\"/>\n                \u003ca:satMod val=\"255000\"/>\n              \u003c/a:schemeClr>\n            \u003c/a:gs>\n          \u003c/a:gsLst>\n          \u003ca:path path=\"circle\">\n            \u003ca:fillToRect l=\"50000\" t=\"-80000\" r=\"50000\" b=\"180000\"/>\n          \u003c/a:path>\n        \u003c/a:gradFill>\n        \u003ca:gradFill rotWithShape=\"1\">\n          \u003ca:gsLst>\n            \u003ca:gs pos=\"0\">\n              \u003ca:schemeClr val=\"phClr\">\n                \u003ca:tint val=\"80000\"/>\n                \u003ca:satMod val=\"300000\"/>\n              \u003c/a:schemeClr>\n            \u003c/a:gs>\n            \u003ca:gs pos=\"100000\">\n              \u003ca:schemeClr val=\"phClr\">\n                \u003ca:shade val=\"30000\"/>\n                \u003ca:satMod val=\"200000\"/>\n              \u003c/a:schemeClr>\n            \u003c/a:gs>\n          \u003c/a:gsLst>\n          \u003ca:path path=\"circle\">\n            \u003ca:fillToRect l=\"50000\" t=\"50000\" r=\"50000\" b=\"50000\"/>\n          \u003c/a:path>\n        \u003c/a:gradFill>\n      \u003c/a:bgFillStyleLst>\n    \u003c/a:fmtScheme>\n  \u003c/a:themeElements>\n  \u003ca:objectDefaults/>\n  \u003ca:extraClrSchemeLst/>\n\u003c/a:theme>\n", "drawing": "\u003cwsDr xmlns=\"http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing\">\u003coneCellAnchor>\u003cfrom>\u003ccol>0\u003c/col>\u003ccolOff>0\u003c/colOff>\u003crow>13\u003c/row>\u003crowOff>0\u003c/rowOff>\u003c/from>\u003cext cx=\"6120000\" cy=\"3240000\"/>\u003cgraphicFrame>\u003cnvGraphicFramePr>\u003ccNvPr id=\"1\" name=\"Chart 1\"/>\u003ccNvGraphicFramePr/>\u003c/nvGraphicFramePr>\u003cxfrm/>\u003ca:graphic xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\">\u003ca:graphicData uri=\"http://schemas.openxmlformats.org/drawingml/2006/chart\">\u003cc:chart xmlns:c=\"http://schemas.openxmlformats.org/drawingml/2006/chart\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" r:id=\"rId1\"/>\u003c/a:graphicData>\u003c/a:graphic>\u003c/graphicFrame>\u003cclientData/>\u003c/oneCellAnchor>\u003coneCellAnchor>\u003cfrom>\u003ccol>7\u003c/col>\u003ccolOff>0\u003c/colOff>\u003crow>13\u003c/row>\u003crowOff>0\u003c/rowOff>\u003c/from>\u003cext cx=\"6120000\" cy=\"3240000\"/>\u003cgraphicFrame>\u003cnvGraphicFramePr>\u003ccNvPr id=\"2\" name=\"Chart 2\"/>\u003ccNvGraphicFramePr/>\u003c/nvGraphicFramePr>\u003cxfrm/>\u003ca:graphic xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\">\u003ca:graphicData uri=\"http://schemas.openxmlformats.org/drawingml/2006/chart\">\u003cc:chart xmlns:c=\"http://schemas.openxmlformats.org/drawingml/2006/chart\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" r:id=\"rId2\"/>\u003c/a:graphicData>\u003c/a:graphic>\u003c/graphicFrame>\u003cclientData/>\u003c/oneCellAnchor>\u003coneCellAnchor>\u003cfrom>\u003ccol>0\u003c/col>\u003ccolOff>0\u003c/colOff>\u003crow>32\u003c/row>\u003crowOff>0\u003c/rowOff>\u003c/from>\u003cext cx=\"6120000\" cy=\"3240000\"/>\u003cgraphicFrame>\u003cnvGraphicFramePr>\u003ccNvPr id=\"3\" name=\"Chart 3\"/>\u003ccNvGraphicFramePr/>\u003c/nvGraphicFramePr>\u003cxfrm/>\u003ca:graphic xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\">\u003ca:graphicData uri=\"http://schemas.openxmlformats.org/drawingml/2006/chart\">\u003cc:chart xmlns:c=\"http://schemas.openxmlformats.org/drawingml/2006/chart\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" r:id=\"rId3\"/>\u003c/a:graphicData>\u003c/a:graphic>\u003c/graphicFrame>\u003cclientData/>\u003c/oneCellAnchor>\u003coneCellAnchor>\u003cfrom>\u003ccol>7\u003c/col>\u003ccolOff>0\u003c/colOff>\u003crow>32\u003c/row>\u003crowOff>0\u003c/rowOff>\u003c/from>\u003cext cx=\"6120000\" cy=\"3240000\"/>\u003cgraphicFrame>\u003cnvGraphicFramePr>\u003ccNvPr id=\"4\" name=\"Chart 4\"/>\u003ccNvGraphicFramePr/>\u003c/nvGraphicFramePr>\u003cxfrm/>\u003ca:graphic xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\">\u003ca:graphicData uri=\"http://schemas.openxmlformats.org/drawingml/2006/chart\">\u003cc:chart xmlns:c=\"http://schemas.openxmlformats.org/drawingml/2006/chart\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" r:id=\"rId4\"/>\u003c/a:graphicData>\u003c/a:graphic>\u003c/graphicFrame>\u003cclientData/>\u003c/oneCellAnchor>\u003coneCellAnchor>\u003cfrom>\u003ccol>0\u003c/col>\u003ccolOff>0\u003c/colOff>\u003crow>51\u003c/row>\u003crowOff>0\u003c/rowOff>\u003c/from>\u003cext cx=\"6120000\" cy=\"3240000\"/>\u003cgraphicFrame>\u003cnvGraphicFramePr>\u003ccNvPr id=\"5\" name=\"Chart 5\"/>\u003ccNvGraphicFramePr/>\u003c/nvGraphicFramePr>\u003cxfrm/>\u003ca:graphic xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\">\u003ca:graphicData uri=\"http://schemas.openxmlformats.org/drawingml/2006/chart\">\u003cc:chart xmlns:c=\"http://schemas.openxmlformats.org/drawingml/2006/chart\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" r:id=\"rId5\"/>\u003c/a:graphicData>\u003c/a:graphic>\u003c/graphicFrame>\u003cclientData/>\u003c/oneCellAnchor>\u003coneCellAnchor>\u003cfrom>\u003ccol>7\u003c/col>\u003ccolOff>0\u003c/colOff>\u003crow>51\u003c/row>\u003crowOff>0\u003c/rowOff>\u003c/from>\u003cext cx=\"6120000\" cy=\"3240000\"/>\u003cgraphicFrame>\u003cnvGraphicFramePr>\u003ccNvPr id=\"6\" name=\"Chart 6\"/>\u003ccNvGraphicFramePr/>\u003c/nvGraphicFramePr>\u003cxfrm/>\u003ca:graphic xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\">\u003ca:graphicData uri=\"http://schemas.openxmlformats.org/drawingml/2006/chart\">\u003cc:chart xmlns:c=\"http://schemas.openxmlformats.org/drawingml/2006/chart\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" r:id=\"rId6\"/>\u003c/a:graphicData>\u003c/a:graphic>\u003c/graphicFrame>\u003cclientData/>\u003c/oneCellAnchor>\u003c/wsDr>", "drawingPath": "xl/drawings/drawing1.xml", "drawingRels": "\u003cRelationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">\u003cRelationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/chart\" Target=\"/xl/charts/chart1.xml\" Id=\"rId1\"/>\u003cRelationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/chart\" Target=\"/xl/charts/chart2.xml\" Id=\"rId2\"/>\u003cRelationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/chart\" Target=\"/xl/charts/chart3.xml\" Id=\"rId3\"/>\u003cRelationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/chart\" Target=\"/xl/charts/chart4.xml\" Id=\"rId4\"/>\u003cRelationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/chart\" Target=\"/xl/charts/chart5.xml\" Id=\"rId5\"/>\u003cRelationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/chart\" Target=\"/xl/charts/chart6.xml\" Id=\"rId6\"/>\u003c/Relationships>", "drawingRelsPath": "xl/drawings/_rels/drawing1.xml.rels", "charts": {"xl/charts/chart1.xml": "\u003cchartSpace xmlns=\"http://schemas.openxmlformats.org/drawingml/2006/chart\">\u003cstyle val=\"10\"/>\u003cchart>\u003ctitle>\u003ctx>\u003crich>\u003ca:bodyPr xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\"/>\u003ca:p xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\">\u003ca:pPr>\u003ca:defRPr/>\u003c/a:pPr>\u003ca:r>\u003ca:t>Horas por obra\u003c/a:t>\u003c/a:r>\u003c/a:p>\u003c/rich>\u003c/tx>\u003c/title>\u003cplotArea>\u003cbarChart>\u003cbarDir val=\"bar\"/>\u003cgrouping val=\"clustered\"/>\u003cser>\u003cidx val=\"0\"/>\u003corder val=\"0\"/>\u003cspPr>\u003ca:solidFill xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\">\u003ca:srgbClr val=\"2E6F8E\"/>\u003c/a:solidFill>\u003ca:ln xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\">\u003ca:solidFill>\u003ca:srgbClr val=\"2E6F8E\"/>\u003c/a:solidFill>\u003ca:prstDash val=\"solid\"/>\u003c/a:ln>\u003c/spPr>\u003cdLbls>\u003cshowLegendKey val=\"0\"/>\u003cshowVal val=\"1\"/>\u003cshowCatName val=\"0\"/>\u003cshowSerName val=\"0\"/>\u003c/dLbls>\u003ccat>\u003cnumRef>\u003cf>'_GRAF'!$A$2:$A$401\u003c/f>\u003c/numRef>\u003c/cat>\u003cval>\u003cnumRef>\u003cf>'_GRAF'!$B$2:$B$401\u003c/f>\u003c/numRef>\u003c/val>\u003c/ser>\u003cgapWidth val=\"60\"/>\u003caxId val=\"10\"/>\u003caxId val=\"100\"/>\u003c/barChart>\u003ccatAx>\u003caxId val=\"10\"/>\u003cscaling>\u003corientation val=\"minMax\"/>\u003c/scaling>\u003cdelete val=\"0\"/>\u003caxPos val=\"l\"/>\u003cmajorTickMark val=\"none\"/>\u003cminorTickMark val=\"none\"/>\u003ccrossAx val=\"100\"/>\u003clblOffset val=\"100\"/>\u003c/catAx>\u003cvalAx>\u003caxId val=\"100\"/>\u003cscaling>\u003corientation val=\"minMax\"/>\u003c/scaling>\u003cdelete val=\"0\"/>\u003caxPos val=\"l\"/>\u003cmajorTickMark val=\"none\"/>\u003cminorTickMark val=\"none\"/>\u003ccrossAx val=\"10\"/>\u003c/valAx>\u003c/plotArea>\u003cplotVisOnly val=\"1\"/>\u003cdispBlanksAs val=\"gap\"/>\u003c/chart>\u003c/chartSpace>", "xl/charts/chart2.xml": "\u003cchartSpace xmlns=\"http://schemas.openxmlformats.org/drawingml/2006/chart\">\u003cstyle val=\"10\"/>\u003cchart>\u003ctitle>\u003ctx>\u003crich>\u003ca:bodyPr xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\"/>\u003ca:p xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\">\u003ca:pPr>\u003ca:defRPr/>\u003c/a:pPr>\u003ca:r>\u003ca:t>Horas por semana\u003c/a:t>\u003c/a:r>\u003c/a:p>\u003c/rich>\u003c/tx>\u003c/title>\u003cplotArea>\u003cbarChart>\u003cbarDir val=\"col\"/>\u003cgrouping val=\"clustered\"/>\u003cser>\u003cidx val=\"0\"/>\u003corder val=\"0\"/>\u003cspPr>\u003ca:solidFill xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\">\u003ca:srgbClr val=\"1F3864\"/>\u003c/a:solidFill>\u003ca:ln xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\">\u003ca:solidFill>\u003ca:srgbClr val=\"1F3864\"/>\u003c/a:solidFill>\u003ca:prstDash val=\"solid\"/>\u003c/a:ln>\u003c/spPr>\u003cdLbls>\u003cshowLegendKey val=\"0\"/>\u003cshowVal val=\"1\"/>\u003cshowCatName val=\"0\"/>\u003cshowSerName val=\"0\"/>\u003c/dLbls>\u003ccat>\u003cnumRef>\u003cf>'_GRAF'!$D$2:$D$401\u003c/f>\u003c/numRef>\u003c/cat>\u003cval>\u003cnumRef>\u003cf>'_GRAF'!$E$2:$E$401\u003c/f>\u003c/numRef>\u003c/val>\u003c/ser>\u003cgapWidth val=\"60\"/>\u003caxId val=\"10\"/>\u003caxId val=\"100\"/>\u003c/barChart>\u003ccatAx>\u003caxId val=\"10\"/>\u003cscaling>\u003corientation val=\"minMax\"/>\u003c/scaling>\u003cdelete val=\"0\"/>\u003caxPos val=\"l\"/>\u003cmajorTickMark val=\"none\"/>\u003cminorTickMark val=\"none\"/>\u003ccrossAx val=\"100\"/>\u003clblOffset val=\"100\"/>\u003c/catAx>\u003cvalAx>\u003caxId val=\"100\"/>\u003cscaling>\u003corientation val=\"minMax\"/>\u003c/scaling>\u003cdelete val=\"0\"/>\u003caxPos val=\"l\"/>\u003ctitle>\u003ctx>\u003crich>\u003ca:bodyPr xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\"/>\u003ca:p xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\">\u003ca:pPr>\u003ca:defRPr/>\u003c/a:pPr>\u003ca:r>\u003ca:t>Horas\u003c/a:t>\u003c/a:r>\u003c/a:p>\u003c/rich>\u003c/tx>\u003c/title>\u003cmajorTickMark val=\"none\"/>\u003cminorTickMark val=\"none\"/>\u003ccrossAx val=\"10\"/>\u003c/valAx>\u003c/plotArea>\u003cplotVisOnly val=\"1\"/>\u003cdispBlanksAs val=\"gap\"/>\u003c/chart>\u003c/chartSpace>", "xl/charts/chart3.xml": "\u003cchartSpace xmlns=\"http://schemas.openxmlformats.org/drawingml/2006/chart\">\u003cchart>\u003ctitle>\u003ctx>\u003crich>\u003ca:bodyPr xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\"/>\u003ca:p xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\">\u003ca:pPr>\u003ca:defRPr/>\u003c/a:pPr>\u003ca:r>\u003ca:t>Horas por empresa\u003c/a:t>\u003c/a:r>\u003c/a:p>\u003c/rich>\u003c/tx>\u003c/title>\u003cplotArea>\u003cpieChart>\u003cvaryColors val=\"1\"/>\u003cser>\u003cidx val=\"0\"/>\u003corder val=\"0\"/>\u003cspPr>\u003ca:ln xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\">\u003ca:prstDash val=\"solid\"/>\u003c/a:ln>\u003c/spPr>\u003ccat>\u003cnumRef>\u003cf>'_GRAF'!$G$2:$G$401\u003c/f>\u003c/numRef>\u003c/cat>\u003cval>\u003cnumRef>\u003cf>'_GRAF'!$H$2:$H$401\u003c/f>\u003c/numRef>\u003c/val>\u003c/ser>\u003cdLbls>\u003cshowLegendKey val=\"0\"/>\u003cshowVal val=\"0\"/>\u003cshowCatName val=\"0\"/>\u003cshowSerName val=\"0\"/>\u003cshowPercent val=\"1\"/>\u003c/dLbls>\u003cfirstSliceAng val=\"0\"/>\u003c/pieChart>\u003c/plotArea>\u003clegend>\u003clegendPos val=\"r\"/>\u003c/legend>\u003cplotVisOnly val=\"1\"/>\u003cdispBlanksAs val=\"gap\"/>\u003c/chart>\u003c/chartSpace>", "xl/charts/chart4.xml": "\u003cchartSpace xmlns=\"http://schemas.openxmlformats.org/drawingml/2006/chart\">\u003cstyle val=\"10\"/>\u003cchart>\u003ctitle>\u003ctx>\u003crich>\u003ca:bodyPr xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\"/>\u003ca:p xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\">\u003ca:pPr>\u003ca:defRPr/>\u003c/a:pPr>\u003ca:r>\u003ca:t>Horas por gestor\u003c/a:t>\u003c/a:r>\u003c/a:p>\u003c/rich>\u003c/tx>\u003c/title>\u003cplotArea>\u003cbarChart>\u003cbarDir val=\"col\"/>\u003cgrouping val=\"clustered\"/>\u003cser>\u003cidx val=\"0\"/>\u003corder val=\"0\"/>\u003cspPr>\u003ca:solidFill xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\">\u003ca:srgbClr val=\"C99A06\"/>\u003c/a:solidFill>\u003ca:ln xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\">\u003ca:solidFill>\u003ca:srgbClr val=\"C99A06\"/>\u003c/a:solidFill>\u003ca:prstDash val=\"solid\"/>\u003c/a:ln>\u003c/spPr>\u003cdLbls>\u003cshowLegendKey val=\"0\"/>\u003cshowVal val=\"1\"/>\u003cshowCatName val=\"0\"/>\u003cshowSerName val=\"0\"/>\u003c/dLbls>\u003ccat>\u003cnumRef>\u003cf>'_GRAF'!$M$2:$M$401\u003c/f>\u003c/numRef>\u003c/cat>\u003cval>\u003cnumRef>\u003cf>'_GRAF'!$N$2:$N$401\u003c/f>\u003c/numRef>\u003c/val>\u003c/ser>\u003cgapWidth val=\"60\"/>\u003caxId val=\"10\"/>\u003caxId val=\"100\"/>\u003c/barChart>\u003ccatAx>\u003caxId val=\"10\"/>\u003cscaling>\u003corientation val=\"minMax\"/>\u003c/scaling>\u003cdelete val=\"0\"/>\u003caxPos val=\"l\"/>\u003cmajorTickMark val=\"none\"/>\u003cminorTickMark val=\"none\"/>\u003ccrossAx val=\"100\"/>\u003clblOffset val=\"100\"/>\u003c/catAx>\u003cvalAx>\u003caxId val=\"100\"/>\u003cscaling>\u003corientation val=\"minMax\"/>\u003c/scaling>\u003cdelete val=\"0\"/>\u003caxPos val=\"l\"/>\u003ctitle>\u003ctx>\u003crich>\u003ca:bodyPr xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\"/>\u003ca:p xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\">\u003ca:pPr>\u003ca:defRPr/>\u003c/a:pPr>\u003ca:r>\u003ca:t>Horas\u003c/a:t>\u003c/a:r>\u003c/a:p>\u003c/rich>\u003c/tx>\u003c/title>\u003cmajorTickMark val=\"none\"/>\u003cminorTickMark val=\"none\"/>\u003ccrossAx val=\"10\"/>\u003c/valAx>\u003c/plotArea>\u003cplotVisOnly val=\"1\"/>\u003cdispBlanksAs val=\"gap\"/>\u003c/chart>\u003c/chartSpace>", "xl/charts/chart5.xml": "\u003cchartSpace xmlns=\"http://schemas.openxmlformats.org/drawingml/2006/chart\">\u003cstyle val=\"10\"/>\u003cchart>\u003ctitle>\u003ctx>\u003crich>\u003ca:bodyPr xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\"/>\u003ca:p xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\">\u003ca:pPr>\u003ca:defRPr/>\u003c/a:pPr>\u003ca:r>\u003ca:t>Pessoas com mais horas\u003c/a:t>\u003c/a:r>\u003c/a:p>\u003c/rich>\u003c/tx>\u003c/title>\u003cplotArea>\u003cbarChart>\u003cbarDir val=\"bar\"/>\u003cgrouping val=\"clustered\"/>\u003cser>\u003cidx val=\"0\"/>\u003corder val=\"0\"/>\u003cspPr>\u003ca:solidFill xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\">\u003ca:srgbClr val=\"2E6F8E\"/>\u003c/a:solidFill>\u003ca:ln xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\">\u003ca:solidFill>\u003ca:srgbClr val=\"2E6F8E\"/>\u003c/a:solidFill>\u003ca:prstDash val=\"solid\"/>\u003c/a:ln>\u003c/spPr>\u003cdLbls>\u003cshowLegendKey val=\"0\"/>\u003cshowVal val=\"1\"/>\u003cshowCatName val=\"0\"/>\u003cshowSerName val=\"0\"/>\u003c/dLbls>\u003ccat>\u003cnumRef>\u003cf>'_GRAF'!$J$2:$J$401\u003c/f>\u003c/numRef>\u003c/cat>\u003cval>\u003cnumRef>\u003cf>'_GRAF'!$K$2:$K$401\u003c/f>\u003c/numRef>\u003c/val>\u003c/ser>\u003cgapWidth val=\"60\"/>\u003caxId val=\"10\"/>\u003caxId val=\"100\"/>\u003c/barChart>\u003ccatAx>\u003caxId val=\"10\"/>\u003cscaling>\u003corientation val=\"minMax\"/>\u003c/scaling>\u003cdelete val=\"0\"/>\u003caxPos val=\"l\"/>\u003cmajorTickMark val=\"none\"/>\u003cminorTickMark val=\"none\"/>\u003ccrossAx val=\"100\"/>\u003clblOffset val=\"100\"/>\u003c/catAx>\u003cvalAx>\u003caxId val=\"100\"/>\u003cscaling>\u003corientation val=\"minMax\"/>\u003c/scaling>\u003cdelete val=\"0\"/>\u003caxPos val=\"l\"/>\u003cmajorTickMark val=\"none\"/>\u003cminorTickMark val=\"none\"/>\u003ccrossAx val=\"10\"/>\u003c/valAx>\u003c/plotArea>\u003cplotVisOnly val=\"1\"/>\u003cdispBlanksAs val=\"gap\"/>\u003c/chart>\u003c/chartSpace>", "xl/charts/chart6.xml": "\u003cchartSpace xmlns=\"http://schemas.openxmlformats.org/drawingml/2006/chart\">\u003cstyle val=\"12\"/>\u003cchart>\u003ctitle>\u003ctx>\u003crich>\u003ca:bodyPr xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\"/>\u003ca:p xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\">\u003ca:pPr>\u003ca:defRPr/>\u003c/a:pPr>\u003ca:r>\u003ca:t>Pessoas em obra por dia\u003c/a:t>\u003c/a:r>\u003c/a:p>\u003c/rich>\u003c/tx>\u003c/title>\u003cplotArea>\u003clineChart>\u003cgrouping val=\"standard\"/>\u003cser>\u003cidx val=\"0\"/>\u003corder val=\"0\"/>\u003cspPr>\u003ca:solidFill xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\">\u003ca:srgbClr val=\"E3120B\"/>\u003c/a:solidFill>\u003ca:ln xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" w=\"22000\">\u003ca:solidFill>\u003ca:srgbClr val=\"E3120B\"/>\u003c/a:solidFill>\u003ca:prstDash val=\"solid\"/>\u003c/a:ln>\u003c/spPr>\u003cmarker>\u003csymbol val=\"none\"/>\u003cspPr>\u003ca:ln xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\">\u003ca:prstDash val=\"solid\"/>\u003c/a:ln>\u003c/spPr>\u003c/marker>\u003ccat>\u003cnumRef>\u003cf>'_GRAF'!$P$2:$P$401\u003c/f>\u003c/numRef>\u003c/cat>\u003cval>\u003cnumRef>\u003cf>'_GRAF'!$Q$2:$Q$401\u003c/f>\u003c/numRef>\u003c/val>\u003csmooth val=\"0\"/>\u003c/ser>\u003caxId val=\"10\"/>\u003caxId val=\"100\"/>\u003c/lineChart>\u003ccatAx>\u003caxId val=\"10\"/>\u003cscaling>\u003corientation val=\"minMax\"/>\u003c/scaling>\u003cdelete val=\"0\"/>\u003caxPos val=\"l\"/>\u003cmajorTickMark val=\"none\"/>\u003cminorTickMark val=\"none\"/>\u003ccrossAx val=\"100\"/>\u003clblOffset val=\"100\"/>\u003c/catAx>\u003cvalAx>\u003caxId val=\"100\"/>\u003cscaling>\u003corientation val=\"minMax\"/>\u003c/scaling>\u003cdelete val=\"0\"/>\u003caxPos val=\"l\"/>\u003cmajorGridlines/>\u003ctitle>\u003ctx>\u003crich>\u003ca:bodyPr xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\"/>\u003ca:p xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\">\u003ca:pPr>\u003ca:defRPr/>\u003c/a:pPr>\u003ca:r>\u003ca:t>Pessoas\u003c/a:t>\u003c/a:r>\u003c/a:p>\u003c/rich>\u003c/tx>\u003c/title>\u003cmajorTickMark val=\"none\"/>\u003cminorTickMark val=\"none\"/>\u003ccrossAx val=\"10\"/>\u003c/valAx>\u003c/plotArea>\u003cplotVisOnly val=\"1\"/>\u003cdispBlanksAs val=\"gap\"/>\u003c/chart>\u003c/chartSpace>"}, "S": {"title": 1, "sub": 2, "kpiv": 3, "kpiv1": 4, "kpip": 5, "kpil": 6, "sec": 7, "th": 8, "td": 9, "tdb": 10, "tdc": 11, "n1": 12, "n0": 13, "pct": 14, "date": 15, "tt": 16, "tn": 17, "wcorner": 18, "wobra": 19, "wlab": 20, "wmeta": 21, "wpax": 22, "wConfirmado": 23, "wPendente": 24, "wConcluído": 25, "wsub": 26, "wday": 27, "wdaywe": 28, "wp": 11, "wh": 29, "wpt": 30, "wht": 31, "wboss": 32, "wbossh": 33, "wbosst": 34, "wbossht": 35, "wcf": 36, "wcft": 37, "wtot": 27, "wtotn": 38, "legboss": 39, "legcf": 40}};
+const XS = s => String(s ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const colL = n => { let s = ''; while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; };
+const xDate = d => (Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(1899, 11, 30)) / 864e5;
+class XSheet {
+  constructor(name) { this.name = name; this.cells = new Map(); this.merges = []; this.widths = {}; this.heights = {}; this.freeze = null; this.drawing = false; this.hidden = false; this.tab = null; this.grid = true; this.maxR = 1; this.maxC = 1; }
+  set(r, c, v, st) { if (!this.cells.has(r)) this.cells.set(r, new Map()); this.cells.get(r).set(c, [v, st]); if (r > this.maxR) this.maxR = r; if (c > this.maxC) this.maxC = c; return this; }
+  row(r, c0, vals, st) { vals.forEach((v, i) => this.set(r, c0 + i, v, Array.isArray(st) ? st[i] : st)); }
+  box(r1, c1, r2, c2, st) { for (let r = r1; r <= r2; r++) for (let c = c1; c <= c2; c++) if (!this.cells.get(r)?.has(c)) this.set(r, c, null, st); }
+  merge(r1, c1, r2, c2, st) { if (st) this.box(r1, c1, r2, c2, st); if (r1 !== r2 || c1 !== c2) this.merges.push(`${colL(c1)}${r1}:${colL(c2)}${r2}`); }
+  xml() {
+    const S = TPL.S;
+    let x = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">';
+    if (this.tab) x += `<sheetPr><tabColor rgb="FF${this.tab}"/></sheetPr>`;
+    x += `<dimension ref="A1:${colL(this.maxC)}${this.maxR}"/><sheetViews><sheetView workbookViewId="0"${this.grid ? '' : ' showGridLines="0"'}>`;
+    if (this.freeze) { const [r, c] = this.freeze; x += `<pane${c > 1 ? ` xSplit="${c - 1}"` : ''}${r > 1 ? ` ySplit="${r - 1}"` : ''} topLeftCell="${colL(c)}${r}" activePane="${r > 1 && c > 1 ? 'bottomRight' : r > 1 ? 'bottomLeft' : 'topRight'}" state="frozen"/>`; }
+    x += '</sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/>';
+    const ws = Object.entries(this.widths).map(([c, w]) => [+c, w]).sort((a, b) => a[0] - b[0]);
+    if (ws.length) x += '<cols>' + ws.map(([c, w]) => `<col min="${c}" max="${c}" width="${w}" customWidth="1"/>`).join('') + '</cols>';
+    x += '<sheetData>';
+    const rows = [...new Set([...this.cells.keys(), ...Object.keys(this.heights).map(Number)])].sort((a, b) => a - b);
+    for (const r of rows) {
+      const h = this.heights[r];
+      x += `<row r="${r}"${h ? ` ht="${h}" customHeight="1"` : ''}>`;
+      const cs = this.cells.get(r);
+      if (cs) for (const c of [...cs.keys()].sort((a, b) => a - b)) {
+        const [v, st] = cs.get(c); const s = st != null && S[st] != null ? ` s="${S[st]}"` : ''; const ref = colL(c) + r;
+        if (v == null || v === '') x += `<c r="${ref}"${s}/>`;
+        else if (typeof v === 'number' && isFinite(v)) x += `<c r="${ref}"${s}><v>${v}</v></c>`;
+        else x += `<c r="${ref}"${s} t="inlineStr"><is><t xml:space="preserve">${XS(v)}</t></is></c>`;
+      }
+      x += '</row>';
+    }
+    x += '</sheetData>';
+    if (this.merges.length) x += `<mergeCells count="${this.merges.length}">` + this.merges.map(m => `<mergeCell ref="${m}"/>`).join('') + '</mergeCells>';
+    x += '<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/>';
+    if (this.drawing) x += '<drawing r:id="rId1"/>';
+    return x + '</worksheet>';
+  }
+}
+const CRCT = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+const crc32 = b => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRCT[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+function zipBlob(files) {
+  const enc = new TextEncoder(), parts = [], cen = []; let off = 0;
+  for (const f of files) {
+    const nm = enc.encode(f.name), d = enc.encode(f.data), crc = crc32(d);
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true);
+    h.setUint16(10, 0, true); h.setUint16(12, 0x21, true); h.setUint32(14, crc, true); h.setUint32(18, d.length, true);
+    h.setUint32(22, d.length, true); h.setUint16(26, nm.length, true); h.setUint16(28, 0, true);
+    parts.push(new Uint8Array(h.buffer), nm, d);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true);
+    c.setUint16(10, 0, true); c.setUint16(12, 0, true); c.setUint16(14, 0x21, true); c.setUint32(16, crc, true);
+    c.setUint32(20, d.length, true); c.setUint32(24, d.length, true); c.setUint16(28, nm.length, true);
+    c.setUint16(30, 0, true); c.setUint16(32, 0, true); c.setUint16(34, 0, true); c.setUint16(36, 0, true); c.setUint32(38, 0, true); c.setUint32(42, off, true);
+    cen.push(new Uint8Array(c.buffer), nm);
+    off += 30 + nm.length + d.length;
+  }
+  const cs = cen.reduce((a, b) => a + b.length, 0);
+  const e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cs, true); e.setUint32(16, off, true);
+  return new Blob([...parts, ...cen, new Uint8Array(e.buffer)]);
+}
+function packBook(sheets, graf) {
+  const files = [], ns = 'http://schemas.openxmlformats.org';
+  let ct = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="${ns}/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/xl/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/><Override PartName="/${TPL.drawingPath}" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>`;
+  for (const p of Object.keys(TPL.charts)) ct += `<Override PartName="/${p}" ContentType="application/vnd.openxmlformats-officedocument.drawingml.chart+xml"/>`;
+  let wb = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<workbook xmlns="${ns}/spreadsheetml/2006/main" xmlns:r="${ns}/officeDocument/2006/relationships"><bookViews><workbookView activeTab="0"/></bookViews><sheets>`;
+  let wr = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="${ns}/package/2006/relationships">`;
+  sheets.forEach((sh, i) => {
+    const n = i + 1;
+    ct += `<Override PartName="/xl/worksheets/sheet${n}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`;
+    wb += `<sheet name="${XS(sh.name)}" sheetId="${n}"${sh.hidden ? ' state="hidden"' : ''} r:id="rId${n}"/>`;
+    wr += `<Relationship Id="rId${n}" Type="${ns}/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${n}.xml"/>`;
+    files.push({ name: `xl/worksheets/sheet${n}.xml`, data: sh.xml() });
+    if (sh.drawing) files.push({ name: `xl/worksheets/_rels/sheet${n}.xml.rels`, data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="${ns}/package/2006/relationships"><Relationship Id="rId1" Type="${ns}/officeDocument/2006/relationships/drawing" Target="/${TPL.drawingPath}"/></Relationships>` });
+  });
+  const k = sheets.length;
+  wr += `<Relationship Id="rId${k + 1}" Type="${ns}/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId${k + 2}" Type="${ns}/officeDocument/2006/relationships/theme" Target="theme/theme1.xml"/></Relationships>`;
+  wb += '</sheets><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>';
+  ct += '</Types>';
+  files.push({ name: '[Content_Types].xml', data: ct });
+  files.push({ name: '_rels/.rels', data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="${ns}/package/2006/relationships"><Relationship Id="rId1" Type="${ns}/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>` });
+  files.push({ name: 'xl/workbook.xml', data: wb });
+  files.push({ name: 'xl/_rels/workbook.xml.rels', data: wr });
+  files.push({ name: 'xl/styles.xml', data: TPL.styles });
+  files.push({ name: 'xl/theme/theme1.xml', data: TPL.theme });
+  files.push({ name: TPL.drawingPath, data: TPL.drawing });
+  files.push({ name: TPL.drawingRelsPath, data: TPL.drawingRels });
+  for (const [p, x] of Object.entries(TPL.charts)) files.push({ name: p, data: x.replace(/('?_GRAF'?!\$([A-Z]+)\$2:\$\2\$)401/g, (m, a, col) => a + Math.max(2, (graf[col] || 0) + 1)) });
+  return zipBlob(files);
+}
+
+async function buildReport(a, b, label) {
+  const A = key(a), B = key(b), S0 = TPL.S;
+  const snap = await S.db.collection('alocacoes').where('semana', '>=', key(addD(monday(a), 0))).where('semana', '<=', B).get();
+  const weekDocs = new Map(), recs = [];
+  for (const d of snap.docs) {
+    const v = d.data();
+    if (!weekDocs.has(v.semana)) weekDocs.set(v.semana, new Map());
+    weekDocs.get(v.semana).set(v.obra, { itens: v.itens || {}, chefe: v.chefe || {}, oculta: !!v.oculta });
+    if (v.oculta) continue;
+    const ws = parse(v.semana);
+    for (const [k, h] of Object.entries(v.itens || {})) {
+      if (h == null) continue;
+      const [di, pid] = k.split('~'); const dt = addD(ws, +di); const ds = key(dt);
+      if (ds < A || ds > B) continue;
+      recs.push({ ds, dt, di: +di, wk: v.semana, oid: v.obra, pid, h: +h, boss: (v.chefe || {})[di] === pid });
+    }
+  }
+  const P = id => S.pessoas.get(id) || { nome: 'Pessoa removida', empresa: '', funcao: '' };
+  const O = id => S.obras.get(id) || { id, nome: 'Obra apagada', estado: '', gestores: [] };
+  const sum = (arr, f) => arr.reduce((s, x) => s + f(x), 0);
+  const group = (arr, f) => { const m = new Map(); for (const x of arr) { const k = f(x); if (!m.has(k)) m.set(k, []); m.get(k).push(x); } return m; };
+  // conflitos
+  const byPD = group(recs, r => r.pid + '|' + r.ds);
+  const conflicts = [...byPD.values()].filter(v => new Set(v.map(r => r.oid)).size > 1);
+  const cfKey = new Set(conflicts.map(v => v[0].pid + '|' + v[0].ds));
+  const totH = sum(recs, r => r.h);
+  const people = new Set(recs.map(r => r.pid));
+  const diasPessoa = byPD.size;
+  const extH = sum(recs.filter(r => (P(r.pid).empresa || '') !== 'Movecho'), r => r.h);
+  // obras do período
+  const obraIds = new Set(recs.map(r => r.oid));
+  for (const o of S.obras.values()) if (o.inicio && o.fim && o.inicio <= B && o.fim >= A) obraIds.add(o.id);
+  const byO = group(recs, r => r.oid);
+  const obras = [...obraIds].map(id => { const rs = byO.get(id) || []; const days = new Set(rs.map(r => r.ds)); const dp = new Set(rs.map(r => r.pid + r.ds)).size;
+    return { o: O(id), h: sum(rs, r => r.h), days: days.size, ppl: new Set(rs.map(r => r.pid)).size, dp, bosses: [...new Set(rs.filter(r => r.boss).map(r => P(r.pid).nome))] }; })
+    .sort((x, y) => y.h - x.h || x.o.nome.localeCompare(y.o.nome));
+  const byP = group(recs, r => r.pid);
+  const pIds = new Set([...people, ...pessoaList().filter(p => p.ativo !== false).map(p => p.id)]);
+  const pess = [...pIds].map(id => { const rs = byP.get(id) || []; const days = new Set(rs.map(r => r.ds));
+    return { id, p: P(id), h: sum(rs, r => r.h), days: days.size, obras: [...new Set(rs.map(r => O(r.oid).nome))], boss: new Set(rs.filter(r => r.boss).map(r => r.ds)).size,
+      we: sum(rs.filter(r => r.di > 4), r => r.h), cf: [...days].filter(d => cfKey.has(id + '|' + d)).length }; })
+    .sort((x, y) => y.h - x.h || x.p.nome.localeCompare(y.p.nome));
+  const weeks = []; for (let w = monday(a); w <= b; w = addD(w, 7)) weeks.push(w);
+  const byW = group(recs, r => r.wk);
+  const sheets = [];
+  const stamp = new Date();
+  const head = (sh, title, cols) => { sh.set(1, 1, title, 'title'); sh.merge(1, 1, 1, cols, 'title'); sh.heights[1] = 26; sh.set(2, 1, `${label} · exportado a ${ddmm(stamp)}/${stamp.getFullYear()} às ${pad(stamp.getHours())}:${pad(stamp.getMinutes())}`, 'sub'); sh.merge(2, 1, 2, cols); };
+  const tableHead = (sh, r, hs) => { hs.forEach((h, i) => sh.set(r, i + 1, h, 'th')); sh.heights[r] = 30; };
+
+  // ---- RESUMO
+  const rs = new XSheet('RESUMO'); rs.drawing = true; rs.grid = false; rs.tab = '1F3864';
+  for (let c = 1; c <= 14; c++) rs.widths[c] = 13.5;
+  head(rs, 'RELATÓRIO DAS EQUIPAS DE MONTAGEM', 14);
+  const kpis = [[totH, 'Horas registadas', 'kpiv1'], [people.size, 'Pessoas com horas', 'kpiv'], [obras.filter(x => x.h > 0).length, 'Obras com equipa', 'kpiv'], [diasPessoa, 'Dias de trabalho (pessoa × dia)', 'kpiv'],
+    [diasPessoa ? totH / diasPessoa : 0, 'Média de horas por dia', 'kpiv1'], [totH ? extH / totH : 0, 'Horas de externos', 'kpip'], [conflicts.length, 'Vezes em 2 obras no mesmo dia', 'kpiv']];
+  kpis.forEach(([v, l, st], i) => { const c = 1 + i * 2; rs.set(4, c, v, st); rs.merge(4, c, 4, c + 1, st); rs.set(5, c, l, 'kpil'); rs.merge(5, c, 5, c + 1, 'kpil'); });
+  rs.heights[4] = 36; rs.heights[5] = 28;
+  rs.set(7, 1, 'Principais conclusões', 'sec');
+  const fin = [];
+  const topO = obras.find(x => x.h > 0);
+  if (!recs.length) fin.push('Ainda não há horas marcadas neste período.');
+  if (topO) fin.push(`A obra com mais horas foi ${topO.o.nome}: ${fh(topO.h)} h (${Math.round(topO.h / totH * 100)}% do total), com ${topO.ppl} ${topO.ppl > 1 ? 'pessoas diferentes' : 'pessoa'} em ${topO.days} ${topO.days > 1 ? 'dias' : 'dia'}.`);
+  if (weeks.length > 1 && recs.length) { const wk = [...byW.entries()].map(([w, v]) => [w, sum(v, r => r.h)]).sort((x, y) => y[1] - x[1])[0]; fin.push(`A semana com mais horas foi a semana ${isoWeek(parse(wk[0]))} (${ddmm(parse(wk[0]))}): ${fh(wk[1])} h.`); }
+  if (pess[0]?.h) fin.push(`${pess[0].p.nome} foi quem fez mais horas: ${fh(pess[0].h)} h em ${pess[0].days} ${pess[0].days > 1 ? 'dias' : 'dia'}.`);
+  const idle = pess.filter(x => !x.h && x.p.ativo !== false).length;
+  if (recs.length && idle) fin.push(`${idle} ${idle > 1 ? 'pessoas ativas não tiveram' : 'pessoa ativa não teve'} horas marcadas no período.`);
+  const noTeam = obras.filter(x => !x.h && x.o.estado !== 'Concluído').length;
+  if (noTeam) fin.push(`${noTeam} ${noTeam > 1 ? 'obras previstas para o período não têm' : 'obra prevista para o período não tem'} ninguém marcado.`);
+  fin.push(conflicts.length ? `Houve ${conflicts.length} ${conflicts.length > 1 ? 'casos' : 'caso'} de pessoas em 2 obras no mesmo dia (ver CONFLITOS).` : 'Ninguém está em 2 obras no mesmo dia.');
+  if (totH) fin.push(`${Math.round(extH / totH * 100)}% das horas foram feitas por subempreiteiros e prestadores externos.`);
+  fin.slice(0, 6).forEach((t, i) => { rs.set(8 + i, 1, '• ' + t, 'sub'); rs.merge(8 + i, 1, 8 + i, 14); });
+
+  // ---- _GRAF
+  const gr = new XSheet('_GRAF'); gr.hidden = true;
+  const gcol = {};
+  const put = (c, arr) => { const L = colL(c), L2 = colL(c + 1); arr.forEach(([k, v], i) => { gr.set(i + 2, c, k); gr.set(i + 2, c + 1, Math.round(v * 10) / 10); }); gcol[L] = arr.length; gcol[L2] = arr.length; };
+  put(1, obras.filter(x => x.h > 0).slice(0, 25).reverse().map(x => [x.o.nome, x.h]));
+  put(4, weeks.map(w => [`S${isoWeek(w)} ${ddmm(w)}`, sum(byW.get(key(w)) || [], r => r.h)]));
+  put(7, [...group(recs, r => P(r.pid).empresa || 'Sem empresa').entries()].map(([k, v]) => [k, sum(v, r => r.h)]).sort((x, y) => y[1] - x[1]));
+  put(10, pess.filter(x => x.h > 0).slice(0, 15).reverse().map(x => [x.p.nome, x.h]));
+  const gm = new Map(); for (const x of obras) for (const g of (og(x.o).length ? og(x.o) : ['Sem gestor'])) gm.set(g, (gm.get(g) || 0) + x.h);
+  put(13, [...gm.entries()].filter(e => e[1] > 0).sort((x, y) => y[1] - x[1]));
+  const daysArr = []; for (let d = new Date(a); d <= b; d = addD(d, 1)) daysArr.push(d);
+  const pplDay = group(recs, r => r.ds);
+  put(16, daysArr.map(d => [`${DIA[(d.getDay() + 6) % 7].slice(0, 3)} ${ddmm(d)}`, new Set((pplDay.get(key(d)) || []).map(r => r.pid)).size]));
+
+  // ---- OBRAS
+  const ob = new XSheet('OBRAS'); ob.tab = '2E6F8E';
+  const oh = ['Obra', 'Gestores', 'Cliente', 'Estado', 'Início', 'Fim', 'Nº de pessoas previsto', 'Horas', '% das horas', 'Dias com equipa', 'Pessoas diferentes', 'Média de pessoas por dia', 'Dias de trabalho', 'Chefes de obra'];
+  head(ob, 'OBRAS NO PERÍODO', oh.length); tableHead(ob, 4, oh);
+  obras.forEach((x, i) => { const r = 5 + i, o = x.o;
+    ob.row(r, 1, [o.nome, og(o).join(', '), o.cliente || '', o.estado || '', o.inicio ? xDate(parse(o.inicio)) : 'Sem data', o.fim ? xDate(parse(o.fim)) : '', o.pessoas || '', x.h, totH ? x.h / totH : 0, x.days, x.ppl, x.days ? x.dp / x.days : 0, x.dp, x.bosses.join(', ')],
+      ['tdb', 'td', 'td', 'tdc', 'date', 'date', 'tdc', 'n1', 'pct', 'n0', 'n0', 'n1', 'n0', 'td']); });
+  const ot = 5 + obras.length; ob.row(ot, 1, ['Total', '', '', '', '', '', '', totH, totH ? 1 : 0, new Set(recs.map(r => r.ds)).size, people.size, '', diasPessoa, ''], ['tt', 'tt', 'tt', 'tt', 'tt', 'tt', 'tt', 'tn', 'tn', 'tn', 'tn', 'tt', 'tn', 'tt']);
+  [34, 24, 18, 12, 11, 11, 12, 10, 10, 11, 11, 12, 11, 30].forEach((w, i) => ob.widths[i + 1] = w); ob.freeze = [5, 2];
+
+  // ---- PESSOAS
+  const pe = new XSheet('PESSOAS'); pe.tab = '2E6F8E';
+  const ph = ['Nome', 'Empresa', 'Função', 'Horas', 'Dias', 'Média de horas por dia', 'Nº de obras', 'Obras', 'Dias como chefe de obra', 'Horas ao fim de semana', 'Dias em 2 obras'];
+  head(pe, 'PESSOAS NO PERÍODO', ph.length); tableHead(pe, 4, ph);
+  pess.forEach((x, i) => pe.row(5 + i, 1, [x.p.nome, x.p.empresa || '', x.p.funcao || '', x.h, x.days, x.days ? x.h / x.days : 0, x.obras.length, x.obras.join(', '), x.boss, x.we, x.cf], ['tdb', 'td', 'td', 'n1', 'n0', 'n1', 'n0', 'td', 'n0', 'n1', 'n0']));
+  const pt = 5 + pess.length; pe.row(pt, 1, ['Total', '', '', totH, diasPessoa, diasPessoa ? totH / diasPessoa : 0, '', '', sum(pess, x => x.boss), sum(pess, x => x.we), sum(pess, x => x.cf)], ['tt', 'tt', 'tt', 'tn', 'tn', 'tn', 'tt', 'tt', 'tn', 'tn', 'tn']);
+  [22, 20, 20, 9, 8, 11, 9, 44, 11, 11, 9].forEach((w, i) => pe.widths[i + 1] = w); pe.freeze = [5, 2];
+
+  // ---- HORAS (pessoa x obra)
+  const hz = new XSheet('HORAS'); hz.tab = '2E6F8E';
+  const hobras = obras.filter(x => x.h > 0); const hpess = pess.filter(x => x.h > 0);
+  const hh = ['Nome', 'Empresa', ...hobras.map(x => x.o.nome), 'Total'];
+  head(hz, 'HORAS POR PESSOA E POR OBRA', Math.max(hh.length, 4)); tableHead(hz, 4, hh);
+  const hm = new Map(); for (const r of recs) { const k = r.pid + '|' + r.oid; hm.set(k, (hm.get(k) || 0) + r.h); }
+  hpess.forEach((x, i) => hz.row(5 + i, 1, [x.p.nome, x.p.empresa || '', ...hobras.map(o => hm.get(x.id + '|' + o.o.id) || 0), x.h], ['tdb', 'td', ...hobras.map(() => 'n1'), 'tn']));
+  hz.row(5 + hpess.length, 1, ['Total', '', ...hobras.map(o => o.h), totH], ['tt', 'tt', ...hobras.map(() => 'tn'), 'tn']);
+  hz.widths[1] = 22; hz.widths[2] = 18; hobras.forEach((_, i) => hz.widths[3 + i] = 14); hz.widths[3 + hobras.length] = 10; hz.freeze = [5, 3];
+  if (!hpess.length) hz.set(5, 1, 'Sem horas marcadas neste período.', 'sub');
+
+  // ---- SEMANAS
+  const se = new XSheet('SEMANAS'); se.tab = '2E6F8E';
+  const sh2 = ['Semana', 'Início', 'Horas', 'Pessoas', 'Obras com equipa', ...hobras.map(x => x.o.nome)];
+  head(se, 'HORAS POR SEMANA', Math.max(sh2.length, 5)); tableHead(se, 4, sh2);
+  weeks.forEach((w, i) => { const rr = byW.get(key(w)) || []; const bo = group(rr, r => r.oid);
+    se.row(5 + i, 1, [`Semana ${isoWeek(w)}`, xDate(w), sum(rr, r => r.h), new Set(rr.map(r => r.pid)).size, bo.size, ...hobras.map(o => sum(bo.get(o.o.id) || [], r => r.h))], ['tdb', 'date', 'n1', 'n0', 'n0', ...hobras.map(() => 'n1')]); });
+  se.row(5 + weeks.length, 1, ['Total', '', totH, people.size, hobras.length, ...hobras.map(o => o.h)], ['tt', 'tt', 'tn', 'tn', 'tn', ...hobras.map(() => 'tn')]);
+  [14, 12, 10, 9, 10].forEach((w, i) => se.widths[i + 1] = w); hobras.forEach((_, i) => se.widths[6 + i] = 14); se.freeze = [5, 2];
+
+  // ---- CONFLITOS
+  const cf = new XSheet('CONFLITOS'); cf.tab = 'C00000';
+  const ch = ['Data', 'Dia', 'Pessoa', 'Empresa', 'Obras', 'Horas no dia'];
+  head(cf, 'PESSOAS EM 2 OBRAS NO MESMO DIA', ch.length); tableHead(cf, 4, ch);
+  conflicts.sort((x, y) => x[0].ds.localeCompare(y[0].ds)).forEach((v, i) => cf.row(5 + i, 1, [xDate(v[0].dt), DIA[v[0].di], P(v[0].pid).nome, P(v[0].pid).empresa || '', [...new Set(v.map(r => O(r.oid).nome))].join(' + '), sum(v, r => r.h)], ['date', 'tdc', 'tdb', 'td', 'td', 'n1']));
+  if (!conflicts.length) cf.set(5, 1, 'Ninguém esteve em 2 obras no mesmo dia neste período.', 'sub');
+  [12, 10, 22, 20, 50, 11].forEach((w, i) => cf.widths[i + 1] = w); cf.freeze = [5, 1];
+
+  // ---- semanas (mapa)
+  const weekSheets = weeks.map(w => {
+    const wk = key(w), e = addD(w, 6), docs = weekDocs.get(wk) || new Map();
+    const ids = new Set();
+    for (const o of S.obras.values()) if (o.inicio && o.fim && o.inicio <= key(e) && o.fim >= wk) ids.add(o.id);
+    for (const [id, d] of docs) { if (d.oculta) ids.delete(id); else if (S.obras.has(id)) ids.add(id); }
+    const obs = [...ids].map(id => S.obras.get(id)).sort((x, y) => (x.inicio || '9999').localeCompare(y.inicio || '9999') || x.nome.localeCompare(y.nome));
+    const sh = new XSheet(`${pad(w.getDate())}_${pad(w.getMonth() + 1)} a ${pad(e.getDate())}_${pad(e.getMonth() + 1)}`);
+    const last = 1 + obs.length * 2 || 3;
+    sh.set(1, 1, `MAPA DE EQUIPAS · SEMANA ${isoWeek(w)} · ${ddmm(w)} A ${ddmm(e)}/${e.getFullYear()}`, 'title'); sh.merge(1, 1, 1, Math.max(last, 5), 'title'); sh.heights[1] = 26;
+    sh.set(2, 2, 'Chefe de obra', 'legboss'); sh.merge(2, 2, 2, 3, 'legboss'); sh.set(2, 4, 'Em 2 obras', 'legcf'); sh.merge(2, 4, 2, 5, 'legcf');
+    sh.set(3, 1, `Semana\n${isoWeek(w)}`, 'wcorner'); sh.merge(3, 1, 9, 1, 'wcorner'); sh.widths[1] = 13;
+    const its = (oid, di) => { const d = docs.get(oid); if (!d || d.oculta) return []; const out = [];
+      for (const [k, h] of Object.entries(d.itens)) { if (h == null) continue; const [dd, pid] = k.split('~'); if (+dd === di) out.push({ pid, h: +h, boss: d.chefe[di] === pid }); }
+      return out.sort((x, y) => y.boss - x.boss || P(x.pid).nome.localeCompare(P(y.pid).nome)); };
+    const useDay = di => { const m = new Map(); for (const o of obs) for (const x of its(o.id, di)) m.set(x.pid, (m.get(x.pid) || 0) + 1); return m; };
+    obs.forEach((o, j) => { const c = 2 + j * 2; sh.widths[c] = 22; sh.widths[c + 1] = 7;
+      const meta = [[3, o.nome, 'wobra'], [4, og(o).join(', ') || '—', 'wmeta'], [5, o.cliente ? 'Cliente: ' + o.cliente : 'Cliente: —', 'wmeta'], [6, o.pessoas ? 'Nº de pessoas: ' + o.pessoas : 'Nº de pessoas: —', 'wpax'], [7, o.notas || '', 'wmeta'], [8, o.estado || '', 'w' + (o.estado || 'Confirmado')]];
+      for (const [r, v, st] of meta) { sh.set(r, c, v, st); sh.merge(r, c, r, c + 1, st); }
+      sh.set(9, c, 'Pessoa', 'wsub'); sh.set(9, c + 1, 'Horas', 'wsub'); });
+    sh.heights[3] = 30; sh.heights[7] = 42;
+    let r = 10; const tot = obs.map(() => ({ h: 0, p: new Set() }));
+    for (let di = 0; di < 7; di++) {
+      const use = useDay(di); const cols = obs.map(o => its(o.id, di)); const n = Math.max(1, ...cols.map(c => c.length));
+      const d = addD(w, di); sh.set(r, 1, `${DIA[di]}\n${ddmm(d)}`, di > 4 ? 'wdaywe' : 'wday'); sh.merge(r, 1, r + n - 1, 1, di > 4 ? 'wdaywe' : 'wday');
+      for (let i = 0; i < n; i++) obs.forEach((o, j) => { const c = 2 + j * 2, x = cols[j][i], t = i === 0 ? 't' : '';
+        if (!x) { sh.set(r + i, c, null, i === 0 ? 'wpt' : 'wp'); sh.set(r + i, c + 1, null, i === 0 ? 'wht' : 'wh'); return; }
+        const cfx = (use.get(x.pid) || 0) > 1;
+        sh.set(r + i, c, (cfx ? '⚠ ' : '') + P(x.pid).nome, cfx ? 'wcf' + t : x.boss ? 'wboss' + t : 'wp' + t);
+        sh.set(r + i, c + 1, x.h, x.boss && !cfx ? (i === 0 ? 'wbossht' : 'wbossh') : (i === 0 ? 'wht' : 'wh'));
+        tot[j].h += x.h; tot[j].p.add(x.pid); });
+      r += n;
+    }
+    sh.set(r, 1, 'Total', 'wtot');
+    obs.forEach((o, j) => { const c = 2 + j * 2; sh.set(r, c, `${tot[j].p.size} ${tot[j].p.size === 1 ? 'pessoa' : 'pessoas'}`, 'wtot'); sh.set(r, c + 1, tot[j].h, 'wtotn'); });
+    if (!obs.length) sh.set(10, 2, 'Sem obras nesta semana.', 'sub');
+    sh.freeze = [10, 2];
+    return sh;
+  });
+
+  // ---- DADOS
+  const da = new XSheet('DADOS'); da.tab = '7F7F7F';
+  const dh = ['Data', 'Dia', 'Semana', 'Obra', 'Gestores', 'Cliente', 'Estado', 'Pessoa', 'Empresa', 'Função', 'Horas', 'Chefe de obra'];
+  head(da, 'TODOS OS REGISTOS', dh.length); tableHead(da, 4, dh);
+  recs.slice().sort((x, y) => x.ds.localeCompare(y.ds) || O(x.oid).nome.localeCompare(O(y.oid).nome) || y.boss - x.boss).forEach((x, i) => { const o = O(x.oid), p = P(x.pid);
+    da.row(5 + i, 1, [xDate(x.dt), DIA[x.di], isoWeek(parse(x.wk)), o.nome, og(o).join(', '), o.cliente || '', o.estado || '', p.nome, p.empresa || '', p.funcao || '', x.h, x.boss ? 'Sim' : ''], ['date', 'tdc', 'n0', 'td', 'td', 'td', 'tdc', 'tdb', 'td', 'td', 'n1', 'tdc']); });
+  [12, 10, 9, 30, 24, 18, 12, 22, 20, 18, 8, 10].forEach((w, i) => da.widths[i + 1] = w); da.freeze = [5, 1];
+
+  return packBook([rs, ob, pe, hz, se, cf, ...weekSheets, da, gr], gcol);
+}
+
+async function exportReport(a, b, label) {
+  if (!S.dl) return toast('Exportar não está disponível nesta vista.');
+  if (!S.db) return;
+  toast('A preparar o Excel…');
+  let blob;
+  try { blob = await buildReport(a, b, label); } catch (e) { console.error(e); return toast('Não foi possível preparar o Excel.'); }
+  const name = `Relatorio equipas ${label.replace(/[^\p{L}\d ]+/gu, ' ').replace(/\s+/g, ' ').trim()}.xlsx`;
+  try { await S.dl.save({ filename: name, data: blob }); $('#toast').hidden = true; }
+  catch (e) { if (e?.code !== 'declined') toast('Não foi possível exportar.'); else $('#toast').hidden = true; }
+}
+$('#xw').addEventListener('click', () => { const s = S.week, e = addD(s, 6); exportReport(s, e, `Semana ${isoWeek(s)} ${ddmm(s)} a ${ddmm(e)} ${e.getFullYear()}`); });
+$('#xh').addEventListener('click', () => { if (!hData) return toast('Escolha um período primeiro.'); const P = hData.P; exportReport(P.a, P.b, P.l); });
+
+// ---------- navegação ----------
+function goWeek(d) {
+  S.week = monday(d); ls.set('week', key(S.week));
+  subWeek(); renderWeek();
+}
+$('#prev').addEventListener('click', () => goWeek(addD(S.week, -7)));
+$('#next').addEventListener('click', () => goWeek(addD(S.week, 7)));
+$('#today').addEventListener('click', () => goWeek(new Date()));
+$('#jump').addEventListener('change', e => { if (e.target.value) goWeek(parse(e.target.value)); });
+$('#addcol').addEventListener('click', openAddCol);
+$('#copy').addEventListener('click', copyPrev);
+$('#gridbox').addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  const a = b.dataset.a;
+  if (a === 'pick') openPicker(b.dataset.o, +b.dataset.d);
+  else if (a === 'chip') openChip(b.dataset.o, +b.dataset.d, b.dataset.p);
+  else if (a === 'editobra') openObra(b.dataset.o);
+  else if (a === 'rmweek') rmWeek(b.dataset.o);
+  else if (a === 'newobra') openObra(null);
+  else if (a === 'addcol') openAddCol();
+});
+$('#gridbox').addEventListener('change', e => {
+  const s = e.target.closest('[data-a=estado]'); if (!s) return;
+  const o = S.obras.get(s.dataset.o); if (!o) return;
+  S.db.collection('obras').doc(o.id).update({ estado: s.value }).catch(fail);
+});
+document.addEventListener('keydown', e => {
+  if (!ov.hidden || /INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName) || route() !== 'semana') return;
+  if (e.key === 'ArrowLeft' && e.altKey) goWeek(addD(S.week, -7));
+  if (e.key === 'ArrowRight' && e.altKey) goWeek(addD(S.week, 7));
+});
+
+const VIEWS = ['semana', 'horas', 'obras', 'equipa', 'gestores'];
+const route = () => VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'semana';
+function show() {
+  const r = route();
+  for (const v of VIEWS) $('#v-' + v).hidden = v !== r;
+  document.querySelectorAll('#nav a').forEach(a => { if (a.getAttribute('href') === '#' + r) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  if (r === 'semana') renderWeek();
+  if (r === 'horas') loadHoras();
+  if (r === 'obras') renderObras();
+  if (r === 'equipa') renderEquipa();
+  if (r === 'gestores') renderGestores();
+}
+addEventListener('hashchange', show);
+
+function rerender() {
+  const r = route();
+  if (r === 'semana') renderWeek();
+  if (r === 'obras') renderObras();
+  if (r === 'equipa') renderEquipa();
+  if (r === 'gestores') renderGestores();
+  if (r === 'horas') renderHoras();
+  S.redrawPicker?.();
+}
+
+// ---------- dados ----------
+let wTimer = null;
+function subWeek() {
+  S.unsubW?.(); S.docs = new Map(); S.loadedW = false;
+  if (!S.db) return;
+  clearTimeout(wTimer);
+  wTimer = setTimeout(() => { if (!S.loadedW) setStatus('Sem ligação: os dados podem estar desatualizados.'); }, 10000);
+  const wk = wkKey();
+  S.unsubA?.(); S.ausentes = new Set();
+  S.unsubA = S.db.collection('disponiveis').doc(wk).onSnapshot(sn => {
+    if (wk !== wkKey()) return;
+    S.ausentes = new Set(sn.exists ? sn.data().ausentes || [] : []);
+    if (route() === 'semana') renderWeek();
+    S.redrawPicker?.();
+  }, () => {});
+  S.unsubW = S.db.collection('alocacoes').where('semana', '==', wk).onSnapshot(sn => {
+    if (wk !== wkKey()) return;
+    S.docs = new Map(sn.docs.map(d => { const v = d.data(); return [v.obra, { itens: v.itens || {}, chefe: v.chefe || {}, oculta: !!v.oculta }]; }));
+    if (!sn.metadata.fromCache) { S.loadedW = true; clearTimeout(wTimer); setStatus(''); }
+    if (route() === 'semana') renderWeek();
+    S.redrawPicker?.();
+  }, () => { S.loadedW = true; setStatus('Não foi possível ler esta semana.'); renderWeek(); });
+}
+function setStatus(t) { $('#status').textContent = t; }
+
+show();
+(async () => {
+  if (!window.claude?.use) {
+    S.canWrite = false; setStatus('');
+    for (const v of VIEWS) $('#v-' + v).hidden = v !== 'semana';
+    document.querySelector('#v-semana .bar').style.display = 'none'; $('#days').style.display = 'none'; $('#nav').style.display = 'none';
+    $('#gridbox').innerHTML = `<div class="empty"><h2>Falta ligar o mapa ao Firebase</h2><p>Abra o ficheiro config.js e cole lá a configuração do seu projeto Firebase, como explicado no LEIA-ME.</p><p>Se o ficheiro foi aberto diretamente do computador, abra antes o endereço do site onde a aplicação foi publicada.</p></div>`;
+    return;
+  }
+  const db = await claude.use('db');
+  if (!db) { setStatus('Sem acesso aos dados.'); S.canWrite = false; $('#gridbox').innerHTML = '<div class="empty"><h2>Sem acesso aos dados</h2><p>Inicie sessão para ver e editar o mapa.</p></div>'; return; }
+  S.db = db;
+  setStatus('');
+  claude.use('downloads').then(d => { S.dl = d; if (!d) { $('#xw').hidden = true; $('#xh').hidden = true; } });
+  claude.use('user').then(async u => { try { const w = await u?.can?.('data.write'); if (w === false) { S.canWrite = false; rerender(); } } catch {} });
+  db.collection('pessoas').onSnapshot(sn => {
+    S.pessoas = new Map(sn.docs.map(d => [d.id, { id: d.id, ...d.data() }]));
+    if (!sn.metadata.fromCache) S.pLoaded = true;
+    rerender();
+  }, () => { S.pLoaded = true; rerender(); });
+  db.collection('gestores').onSnapshot(sn => {
+    S.gestores = new Map(sn.docs.map(d => [d.id, { id: d.id, ...d.data() }]));
+    if (!sn.metadata.fromCache) S.gLoaded = true;
+    rerender();
+  }, () => { S.gLoaded = true; rerender(); });
+  db.collection('obras').onSnapshot(sn => {
+    S.obras = new Map(sn.docs.map(d => [d.id, { id: d.id, ...d.data() }]));
+    if (!sn.metadata.fromCache) S.oLoaded = true;
+    rerender();
+  }, () => { S.oLoaded = true; rerender(); });
+  subWeek();
+  if (route() === 'horas') loadHoras();
+})();
+}
+</script>
+</body>
+</html>
