@@ -79,6 +79,17 @@ h1,h2{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.0
   const db = { collection: p => colRef(fs.collection(p)), doc: p => docRef(fs.doc(p)) };
 
   let ready; const authed = new Promise(r => ready = r);
+  // administradores: o principal está fixo aqui e nas regras do Firestore; os outros ficam em config/acesso
+  const SUPER = 'diogoabrantes@movecho.pt';
+  let email = '', admins = [], adminKnown, adminReady = new Promise(r => adminKnown = r); const adminCbs = [];
+  const isAdm = () => email === SUPER || admins.includes(email);
+  function watchAdmins() {
+    fs.collection('config').doc('acesso').onSnapshot(s => {
+      admins = (s.exists && s.data().admins) || []; adminKnown();
+      adminCbs.forEach(f => f(isAdm()));
+    }, () => adminKnown());
+  }
+  window.__acessos = { super: SUPER, list: () => admins.slice(), save: arr => fs.collection('config').doc('acesso').set({ admins: arr }) };
   window.claude = {
     use: async n => {
       if (n === 'db') { await authed; return db; }
@@ -87,7 +98,7 @@ h1,h2{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.0
         const a = document.createElement('a'); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 10000); return { status: 'saved' };
       } };
-      if (n === 'user') return { can: async () => true };
+      if (n === 'user') return { can: async () => true, canEdit: async () => { await authed; await adminReady; return isAdm(); }, onAdmin: f => adminCbs.push(f) };
       return null;
     }
   };
@@ -99,7 +110,7 @@ h1,h2{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.0
 #login[hidden]{display:none}#login form{width:min(380px,100%);display:grid;gap:12px}#login h2{font:600 34px/1.05 "Source Serif 4",Georgia,serif;margin:0 0 4px}
 #login p{margin:0;color:var(--mute,#56616a);font-size:14px}#login input{width:100%;min-height:44px;border:1px solid var(--line,#c6d3da);border-radius:6px;background:var(--bg,#fff);padding:0 12px;font-size:16px}#login .er{color:var(--red,#e3120b);font-weight:600;min-height:20px}
 #login .lk{background:none;border:0;color:var(--slate,#2e6f8e);text-decoration:underline;padding:8px 0;justify-self:start}
-#uout{min-height:36px;padding:0 12px;border:1px solid var(--line,#ccc);border-radius:6px;background:none;font-size:13px;font-weight:600}
+#uout{position:fixed;right:16px;bottom:16px;z-index:40;min-height:40px;padding:0 14px;border:1px solid var(--line,#ccc);border-radius:20px;background:var(--bg,#fff);color:var(--ink,#121212);font-size:13px;font-weight:600;box-shadow:0 2px 10px rgba(0,0,0,.12)}#uout:hover{border-color:var(--red,#e3120b);color:var(--red,#e3120b)}
 #seed{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:70;background:var(--ink,#121212);color:var(--bg,#fff);border-radius:10px;padding:12px 14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;max-width:calc(100% - 32px)}
 #seed button{min-height:40px;border-radius:6px;padding:0 14px;font-weight:700;border:1px solid currentColor;background:none;color:inherit}`;
     document.head.appendChild(st);
@@ -121,11 +132,12 @@ h1,h2{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.0
     });
     const b = document.createElement('button'); b.id = 'uout'; b.type = 'button'; b.hidden = true;
     b.addEventListener('click', () => auth.signOut().then(() => location.reload()));
-    document.querySelector('header .top').appendChild(b);
+    document.body.appendChild(b);
     auth.onAuthStateChanged(async u => {
       d.hidden = !!u; b.hidden = !u;
       if (!u) { setTimeout(() => document.getElementById('le').focus(), 50); return; }
       b.textContent = 'Sair · ' + (u.email || '');
+      email = (u.email || '').toLowerCase(); watchAdmins();
       ready();
       try {
         const sn = await fs.collection('pessoas').limit(1).get();
@@ -186,8 +198,9 @@ input[type=date],input[type=text],input[type=number],select,textarea{min-height:
 textarea{padding:10px;min-height:80px;width:100%}
 .sp{flex:1}
 .days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-bottom:14px}
-.days div{background:var(--panel);padding:8px 10px}
-.days b{display:block;font-size:20px;font-family:"Source Serif 4",Georgia,serif}
+.days div{background:var(--panel);padding:5px 10px;font-size:13px;line-height:1.3}
+.days div>span:first-child{display:block;font-weight:600}
+.days b{display:inline;font-size:16px;font-family:"Source Serif 4",Georgia,serif;margin-right:6px}
 .days span{font-size:13px;color:var(--mute)}
 .days .warn{background:var(--redbg)}
 .days .warn span{color:var(--red);font-weight:600}
@@ -230,7 +243,15 @@ textarea{padding:10px;min-height:80px;width:100%}
 #alert{background:var(--redbg);color:var(--red);border:1px solid var(--red);border-radius:8px;padding:10px 14px;margin:0 0 12px;font-size:14px}
 #alert b{display:block}
 .dsp{margin-top:22px}
-.dsp h2{font-size:26px;margin:0}
+.dsp{margin-top:28px}
+.dsp details{border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.dsp summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;padding:10px 14px;min-height:44px;color:var(--mute);font-size:14px;font-weight:600}
+.dsp summary::-webkit-details-marker{display:none}
+.dsp summary::before{content:'▸';font-size:12px}
+.dsp details[open] summary::before{content:'▾'}
+.dsp details[open] summary{border-bottom:1px solid var(--line)}
+.dsp .inner{padding:4px 14px 12px;font-size:13px}
+.dsp h2{font-size:18px;margin:0}
 .dsp .bar{margin:8px 0}
 .dsp td{font-size:13px;white-space:nowrap}
 .dsp td.free{color:var(--mute)}
@@ -303,6 +324,10 @@ tbody tr.click:hover td{background:var(--panel)}
 .pill.Pendente{background:var(--ambbg);color:var(--amb)}
 .pill.Concluído{background:light-dark(#e6e6e6,#2a2a2a);color:var(--mute)}
 .off td{color:var(--mute)}
+.acs{border:1px solid var(--line);border-radius:8px;margin-bottom:14px}
+.acs summary{cursor:pointer;padding:10px 14px;font-weight:600;min-height:44px}
+.acs .inner{padding:0 14px 12px}
+.acs ul{margin:6px 0 10px;padding-left:18px}
 .lnk{background:none;border:0;padding:4px 0;color:var(--slate);text-decoration:underline;font:inherit;font-size:13px;cursor:pointer}
 td.grp{background:var(--panel);font-size:12px}
 </style>
@@ -374,6 +399,7 @@ td.grp{background:var(--panel);font-size:12px}
 </section>
 
 <section id="v-equipa" hidden>
+ <div id="acs"></div>
  <div class="bar">
   <select id="efil" aria-label="Empresa"></select>
   <input type="text" id="esearch" placeholder="Procurar pessoa" aria-label="Procurar pessoa">
@@ -451,7 +477,7 @@ const S = {
   week: null, unsubW: null, loadedW: false, unsubA: null, ausentes: new Set(), showAll: false,
   pLoaded: false, oLoaded: false,
   hp: ls.get('hp', 'mes'), hm: 'obra', hobra: '', hval: null,
-  gestores: new Map(), gLoaded: false, gsel: null, ausencias: new Map(),
+  gestores: new Map(), gLoaded: false, gsel: null, ausencias: new Map(), isAdmin: false,
   ofil: '', efil: '', lastH: ls.get('lastH', 8),
 };
 {
@@ -760,21 +786,23 @@ function renderDisp() {
   }
   const freeMon = days.slice(0, 5).map(d => av.filter(p => !absOn(p.id, d.k) && !(d.use.get(p.id) || []).length).length);
   const noWork = av.filter(p => !days.some(d => (d.use.get(p.id) || []).length) && !days.slice(0, 5).every(d => absOn(p.id, d.k)));
-  box.innerHTML = `<h2>Disponíveis esta semana · ${av.length}</h2>
-   <div class="bar"><span class="meta" style="margin:0">Livres por dia útil: ${freeMon.map((n, i) => `${DIA[i].slice(0,3)} ${n}`).join(' · ')}</span><span class="sp"></span>${S.canWrite ? '<button class="btn" data-a="disp">Escolher disponíveis</button><button class="btn" data-a="newaus">+ Férias ou ausência</button>' : ''}</div>
+  box.innerHTML = `<details id="dspd" ${ls.get('dspOpen', false) ? 'open' : ''}><summary>Disponíveis esta semana · ${av.length} pessoas · livres por dia útil: ${freeMon.map((n, i) => `${DIA[i].slice(0,3)} ${n}`).join(' · ')}</summary><div class="inner">
+   <div class="bar"><span class="sp"></span>${S.canWrite && S.isAdmin ? '<button class="btn" data-a="disp">Escolher disponíveis</button><button class="btn" data-a="newaus">+ Férias ou ausência</button>' : ''}</div>
    <div class="scroll"><table><thead><tr><th>Nome</th><th>Dias atribuídos</th>${days.map(d => `<th>${DIA[d.di].slice(0,3)} ${ddmm(addD(s, d.di))}</th>`).join('')}</tr></thead><tbody>${rows || '<tr><td colspan="10">Ninguém marcado como disponível nesta semana.</td></tr>'}</tbody></table></div>
    ${absW.length ? `<p class="out"><b>Férias e ausências nesta semana:</b> ${absW.map(a => `<button class="lnk" data-a="editaus" data-id="${esc(a.id)}">${esc(S.pessoas.get(a.pessoa)?.nome || '?')} · ${esc(a.tipo)} ${esc(ddmm(parse(a.inicio)))}–${esc(ddmm(parse(a.fim || a.inicio)))}</button>`).join(', ')}</p>` : ''}
-   ${out.length ? `<p class="out"><b>Não disponíveis esta semana:</b> ${out.map(p => esc(p.nome)).join(', ')}</p>` : ''}`;
+   ${out.length ? `<p class="out"><b>Não disponíveis esta semana:</b> ${out.map(p => esc(p.nome)).join(', ')}</p>` : ''}</div></details>`;
 }
+$('#dsp').addEventListener('toggle', e => { if (e.target.id === 'dspd') ls.set('dspOpen', e.target.open); }, true);
 $('#dsp').addEventListener('click', e => {
   const b = e.target.closest('[data-a]'); if (!b) return;
   if (b.dataset.a === 'disp') openDisp();
   if (b.dataset.a === 'newaus') openAus(null);
-  if (b.dataset.a === 'editaus') openAus(b.dataset.id);
+  if (b.dataset.a === 'editaus' && S.isAdmin) openAus(b.dataset.id);
 });
 
 // férias e ausências
 function openAus(id, pid) {
+  if (!S.isAdmin) return;
   const a = id ? S.ausencias.get(id) : { pessoa: pid || '', tipo: 'Férias', inicio: key(S.week), fim: key(addD(S.week, 4)), nota: '' };
   if (!a) return;
   const ppl = pessoaList().filter(p => p.ativo !== false || p.id === a.pessoa);
@@ -803,6 +831,7 @@ function openAus(id, pid) {
 
 // disponíveis nesta semana
 function openDisp() {
+  if (!S.isAdmin) return;
   const wk = wkKey(); let aus = new Set(S.ausentes);
   const rank = e => e === 'Movecho' ? '0' : '1' + (e || '');
   const list = pessoaList().filter(p => p.ativo !== false).sort((a,b) => rank(a.empresa).localeCompare(rank(b.empresa)));
@@ -1109,7 +1138,27 @@ function openPessoa(id) {
   $('#pf').addEventListener('submit', e => { e.preventDefault(); save(); });
   $('#pok2')?.addEventListener('click', save);
 }
+function renderAcessos() {
+  const box = $('#acs'); const A = window.__acessos;
+  if (!box) return;
+  if (!A || !S.isAdmin) { box.innerHTML = ''; return; }
+  const list = A.list();
+  box.innerHTML = `<details class="acs"><summary>Administradores · ${list.length + 1}</summary><div class="inner">
+    <p class="meta">Os administradores veem a Equipa, escolhem quem está disponível, marcam férias e ausências e exportam para Excel. Os outros só preenchem o mapa.</p>
+    <ul>${[`<li><b>${esc(A.super)}</b> · administrador principal</li>`, ...list.map(e => `<li>${esc(e)} <button class="lnk" data-rm="${esc(e)}">Retirar</button></li>`)].join('')}</ul>
+    <form id="acf" class="bar"><input type="email" id="acm" placeholder="email@movecho.pt" aria-label="Email do novo administrador" style="min-width:260px"><button class="btn" type="submit">+ Administrador</button></form></div></details>`;
+}
+$('#acs')?.addEventListener('submit', async e => {
+  e.preventDefault(); const A = window.__acessos; const em = $('#acm').value.trim().toLowerCase(); if (!em || !A) return;
+  const list = A.list(); if (list.includes(em) || em === A.super) return toast('Já é administrador.');
+  try { await A.save([...list, em]); toast(`${em} passa a ser administrador.`); } catch (x) { fail(x); }
+});
+$('#acs')?.addEventListener('click', async e => {
+  const b = e.target.closest('[data-rm]'); if (!b) return; const A = window.__acessos;
+  try { await A.save(A.list().filter(x => x !== b.dataset.rm)); toast(`${b.dataset.rm} deixa de ser administrador.`); } catch (x) { fail(x); }
+});
 function renderEquipa() {
+  renderAcessos();
   const emps = [...new Set(pessoaList().map(x => x.empresa).filter(Boolean))];
   const sel = $('#efil');
   const want = `<option value="">Todas as empresas</option>${emps.map(x => `<option ${x === S.efil ? 'selected' : ''}>${esc(x)}</option>`).join('')}`;
@@ -1493,6 +1542,7 @@ async function buildReport(a, b, label) {
 }
 
 async function exportReport(a, b, label) {
+  if (!S.isAdmin) return;
   if (!S.dl) return toast('Exportar não está disponível nesta vista.');
   if (!S.db) return;
   toast('A preparar o Excel…');
@@ -1540,8 +1590,16 @@ document.addEventListener('keydown', e => {
 });
 
 const VIEWS = ['semana', 'horas', 'obras', 'equipa', 'gestores'];
-const route = () => VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'semana';
+const ADMIN_VIEWS = ['equipa'];
+const route = () => { const h = location.hash.slice(1); return VIEWS.includes(h) && (S.isAdmin || !ADMIN_VIEWS.includes(h)) ? h : 'semana'; };
+function applyRole() {
+  const a = S.isAdmin;
+  document.querySelector('#nav a[href="#equipa"]').style.display = a ? '' : 'none';
+  $('#disp').hidden = !a;
+  $('#xw').hidden = !a || !S.dl; $('#xh').hidden = !a || !S.dl;
+}
 function show() {
+  applyRole();
   const r = route();
   for (const v of VIEWS) $('#v-' + v).hidden = v !== r;
   document.querySelectorAll('#nav a').forEach(a => { if (a.getAttribute('href') === '#' + r) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
@@ -1554,6 +1612,7 @@ function show() {
 addEventListener('hashchange', show);
 
 function rerender() {
+  applyRole();
   const r = route();
   if (r === 'semana') renderWeek();
   if (r === 'obras') renderObras();
@@ -1604,8 +1663,13 @@ show();
   if (!db) { setStatus('Sem acesso aos dados.'); S.canWrite = false; $('#gridbox').innerHTML = '<div class="empty"><h2>Sem acesso aos dados</h2><p>Inicie sessão para ver e editar o mapa.</p></div>'; return; }
   S.db = db;
   setStatus('');
-  claude.use('downloads').then(d => { S.dl = d; if (!d) { $('#xw').hidden = true; $('#xh').hidden = true; } });
-  claude.use('user').then(async u => { try { const w = await u?.can?.('data.write'); if (w === false) { S.canWrite = false; rerender(); } } catch {} });
+  claude.use('downloads').then(d => { S.dl = d; applyRole(); });
+  claude.use('user').then(async u => {
+    try { const w = await u?.can?.('data.write'); if (w === false) { S.canWrite = false; } } catch {}
+    try { S.isAdmin = u?.canEdit ? !!(await u.canEdit()) : true; } catch { S.isAdmin = false; }
+    u?.onAdmin?.(v => { S.isAdmin = !!v; show(); });
+    show();
+  });
   db.collection('pessoas').onSnapshot(sn => {
     S.pessoas = new Map(sn.docs.map(d => [d.id, { id: d.id, ...d.data() }]));
     if (!sn.metadata.fromCache) S.pLoaded = true;
