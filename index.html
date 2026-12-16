@@ -294,7 +294,6 @@ textarea{padding:10px;min-height:80px;width:100%}
   <span class="sp"></span>
   <button class="btn" id="addcol">+ Obra nesta semana</button>
   <button class="btn" id="copy">Copiar semana anterior</button>
-  <button class="btn" id="xw">Exportar Excel</button>
  </div>
  <div class="days" id="days"></div>
  <div id="alert" hidden></div>
@@ -1597,7 +1596,6 @@ async function exportReport(a, b, label) {
   try { await S.dl.save({ filename: name, data: blob }); $('#toast').hidden = true; }
   catch (e) { if (e?.code !== 'declined') toast('Não foi possível exportar.'); else $('#toast').hidden = true; }
 }
-$('#xw').addEventListener('click', () => { const s = S.week, e = addD(s, 6); exportReport(s, e, `Semana ${isoWeek(s)} ${ddmm(s)} a ${ddmm(e)} ${e.getFullYear()}`); });
 $('#xh').addEventListener('click', () => { if (!hData) return toast('Escolha um período primeiro.'); const P = hData.P; exportReport(P.a, P.b, P.l); });
 
 // ---------- navegação ----------
@@ -1641,7 +1639,7 @@ const route = () => { const h = location.hash.slice(1); return VIEWS.includes(h)
 function applyRole() {
   const a = S.isAdmin;
   document.querySelector('#nav a[href="#equipa"]').style.display = a ? '' : 'none';
-  $('#xw').hidden = !a || !S.dl; $('#xh').hidden = !a || !S.dl;
+  $('#xh').hidden = !a || !S.dl;
 }
 function show() {
   applyRole();
