@@ -278,6 +278,11 @@ textarea{padding:10px;min-height:80px;width:100%}
 .cpy button:hover{border-color:var(--slate)}
 .cpy button.clr{color:var(--mute)}
 .cpy button.clr:hover{border-color:var(--red);color:var(--red)}
+.tot{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+.tb{min-height:24px;padding:0 6px;border:1px solid var(--line);border-radius:4px;background:var(--bg);font-size:11px;font-weight:600;color:var(--slate);line-height:1}
+.tb:hover{border-color:var(--slate)}
+.tb.x{color:var(--red);border-color:transparent;font-size:16px;padding:0 4px}
+.tb.x:hover{border-color:var(--red);background:var(--redbg)}
 .tot{font-size:12px;color:var(--mute);margin-top:4px}
 .empty{padding:40px 20px;text-align:center;border:1px dashed var(--line);border-radius:8px}
 .empty h2{font-size:26px;margin-bottom:8px}
@@ -626,11 +631,10 @@ function renderWeek() {
         const tip = [over ? `${fh(tot)} h neste dia em várias obras (máximo ${LIM} h)` : '', other.length ? `Também em ${other.map(id => S.obras.get(id)?.nome || '?').join(', ')}` : '', ab ? `${ab.tipo} neste dia` : ''].filter(Boolean).join(' · ');
         const boss = x.pid === chefe(o.id, di);
         const cls = over ? ' cf' : ab ? ' abs' : boss ? ' boss' : other.length ? ' multi' : '';
-        h += `<button class="chip${cls}" data-a="chip" data-o="${esc(o.id)}" data-d="${di}" data-p="${esc(x.pid)}" title="${esc(tip)}"><span class="n">${over ? '⚠ ' : ''}${esc(p?.nome || 'Pessoa removida')}</span>${ab ? `<span class="bt">${esc(ab.tipo)}</span>` : boss ? '<span class="bt">Chefe</span>' : other.length && !over ? '<span class="bt">+1 obra</span>' : ''}<span class="h">${fh(x.h)} h</span></button>`;
+        h += `<button class="chip${cls}" data-a="chip" data-o="${esc(o.id)}" data-d="${di}" data-p="${esc(x.pid)}" title="${esc([boss ? 'Chefe de obra' : '', tip].filter(Boolean).join(' · '))}"><span class="n">${over ? '⚠ ' : ''}${esc(p?.nome || 'Pessoa removida')}</span>${ab ? `<span class="bt">${esc(ab.tipo)}</span>`  : other.length && !over ? '<span class="bt">+1 obra</span>' : ''}<span class="h">${fh(x.h)} h</span></button>`;
       }
       if (S.canWrite) h += `<button class="add" data-a="pick" data-o="${esc(o.id)}" data-d="${di}">+ Pessoa</button>`;
-      if (its.length) h += `<div class="tot">${its.length} ${its.length > 1 ? 'pessoas' : 'pessoa'} · ${fh(th)} h</div>`;
-      if (its.length && S.canWrite) h += `<div class="cpy">${di < 6 ? `<button data-a="cpnext" data-o="${esc(o.id)}" data-d="${di}" title="Copiar esta equipa e as horas para ${DIA[di + 1].toLowerCase()}">Copiar para ${DIA[di + 1].toLowerCase()} →</button>${di < 4 ? `<button data-a="cpfri" data-o="${esc(o.id)}" data-d="${di}" title="Copiar esta equipa para todos os dias até sexta">Até sexta</button>` : ''}` : ''}<button class="clr" data-a="clrday" data-o="${esc(o.id)}" data-d="${di}" title="Tirar todas as pessoas desta obra neste dia">Limpar dia</button></div>`;
+      if (its.length) h += `<div class="tot"><span>${its.length} ${its.length > 1 ? 'pessoas' : 'pessoa'} · ${fh(th)} h</span>${S.canWrite ? `${di < 6 ? `<button class="tb" data-a="cpnext" data-o="${esc(o.id)}" data-d="${di}" title="Copiar esta equipa para ${DIA[di + 1].toLowerCase()}">Copiar →</button>` : ''}<button class="tb x" data-a="clrday" data-o="${esc(o.id)}" data-d="${di}" title="Tirar todas as pessoas deste dia" aria-label="Tirar todas as pessoas deste dia">×</button>` : ''}</div>`;
       h += `</div>`;
     }
   }
@@ -1276,7 +1280,7 @@ function renderHoras() {
   const hsel = $('#hobra');
   hsel.hidden = S.hm !== 'semana';
   if (S.hm === 'semana') {
-    if (!S.hobra || !obs.some(o => o.id === S.hobra)) S.hobra = obs[0]?.id || '';
+    if (S.hobra && !obs.some(o => o.id === S.hobra)) S.hobra = ''; // '' = todas as obras
     hsel.innerHTML = `<option value="">Todas as obras</option>` + obs.map(o => `<option value="${esc(o.id)}" ${o.id === S.hobra ? 'selected' : ''}>${esc(o.nome)}</option>`).join('');
   }
   if (!rows.length) { $('#htab').innerHTML = '<div class="empty"><h2>Sem horas neste período</h2><p>As horas aparecem aqui assim que se marcam pessoas no mapa da semana.</p></div>'; S.hTable = null; return; }
