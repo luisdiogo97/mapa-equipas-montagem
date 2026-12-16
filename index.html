@@ -218,6 +218,30 @@ textarea{padding:10px;min-height:80px;width:100%}
 .chip{display:flex;align-items:center;gap:6px;width:100%;margin:0 0 4px;border:1px solid var(--line);background:var(--chip);border-radius:5px;padding:4px 8px;font-size:13px;min-height:32px}
 .chip .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chip .h{font-weight:700;font-variant-numeric:tabular-nums}
+.chip.abs{border-color:#c98a06;background:light-dark(#fff0d1,#3a2b10);color:light-dark(#8a5300,#f2b866)}
+.chip.multi{border-style:dashed}
+.days .dn{display:block;font-size:12px;color:var(--mute)}
+#alert{background:var(--redbg);color:var(--red);border:1px solid var(--red);border-radius:8px;padding:10px 14px;margin:0 0 12px;font-size:14px}
+#alert b{display:block}
+.dsp{margin-top:22px}
+.dsp h2{font-size:26px;margin:0}
+.dsp .bar{margin:8px 0}
+.dsp td{font-size:13px;white-space:nowrap}
+.dsp td.free{color:var(--mute)}
+.dsp td.busy{background:var(--okbg);color:var(--ok);font-weight:600}
+.dsp td.full{background:var(--redbg);color:var(--red);font-weight:700}
+.dsp td.ab{background:var(--ambbg);color:var(--amb);font-weight:600}
+.dsp .dbar{display:flex;gap:3px;margin:2px 0}
+.dsp .dbar i{width:14px;height:14px;border-radius:3px;background:var(--line)}
+.dsp .dbar i.w{background:var(--slate)}
+.dsp .dbar i.a{background:light-dark(#d79b2e,#e0a94a)}
+.dsp .dnum{font-size:12px;color:var(--mute)}
+.dsp .fn{font-size:12px;color:var(--mute);font-weight:400}
+.dsp tr.none td:first-child,.dsp tr.none td:nth-child(2){background:var(--ambbg)}
+.dsp tr.none .dnum{color:var(--amb);font-weight:700}
+.dsp .nw{margin:8px 0 0;padding:8px 12px;border-radius:6px;background:var(--ambbg);color:var(--amb);font-size:14px}
+.dsp .nw.ok{background:var(--okbg);color:var(--ok)}
+.dsp .out{font-size:14px;color:var(--mute);margin-top:10px}
 .chip.cf{border-color:var(--red);background:var(--redbg);color:var(--red);font-weight:600}
 .add{width:100%;min-height:34px;border:1px dashed var(--line);background:none;border-radius:5px;color:var(--mute);font-size:13px;font-weight:600}
 .add:hover{border-color:var(--slate);color:var(--slate)}
@@ -241,7 +265,9 @@ textarea{padding:10px;min-height:80px;width:100%}
   <button class="btn" id="xw">Exportar Excel</button>
  </div>
  <div class="days" id="days"></div>
+ <div id="alert" hidden></div>
  <div id="gridbox"></div>
+ <div class="dsp" id="dsp"></div>
 </section>
 
 <style>
@@ -268,6 +294,8 @@ tbody tr.click:hover td{background:var(--panel)}
 .pill.Pendente{background:var(--ambbg);color:var(--amb)}
 .pill.Concluído{background:light-dark(#e6e6e6,#2a2a2a);color:var(--mute)}
 .off td{color:var(--mute)}
+.lnk{background:none;border:0;padding:4px 0;color:var(--slate);text-decoration:underline;font:inherit;font-size:13px;cursor:pointer}
+td.grp{background:var(--panel);font-size:12px}
 </style>
 <section id="v-horas" hidden>
  <div class="bar">
@@ -341,6 +369,7 @@ tbody tr.click:hover td{background:var(--panel)}
   <select id="efil" aria-label="Empresa"></select>
   <input type="text" id="esearch" placeholder="Procurar pessoa" aria-label="Procurar pessoa">
   <span class="sp"></span>
+  <button class="btn" id="eaus">+ Férias ou ausência</button>
   <button class="btn pri" id="enew">+ Nova pessoa</button>
  </div>
  <div class="scroll" id="etab"></div>
@@ -373,6 +402,7 @@ tbody tr.click:hover td{background:var(--panel)}
 .pr .n{flex:1;font-weight:600}
 .pr .s{font-size:12px;color:var(--mute)}
 .pr .s.b{color:var(--amb);font-weight:600}
+.pr .s.r{color:var(--red)}
 .pr.sel{background:var(--okbg)}
 .pr.sel .s{color:var(--ok);font-weight:700}
 .ck{display:flex;gap:8px;align-items:center;min-height:44px}
@@ -412,7 +442,7 @@ const S = {
   week: null, unsubW: null, loadedW: false, unsubA: null, ausentes: new Set(), showAll: false,
   pLoaded: false, oLoaded: false,
   hp: ls.get('hp', 'mes'), hm: 'obra', hobra: '', hval: null,
-  gestores: new Map(), gLoaded: false, gsel: null,
+  gestores: new Map(), gLoaded: false, gsel: null, ausencias: new Map(),
   ofil: '', efil: '', lastH: ls.get('lastH', 8),
 };
 {
@@ -448,6 +478,20 @@ function chefe(obraId, di) {
   const d = S.docs.get(obraId); const pid = d?.chefe?.[di];
   return pid && d.itens?.[`${di}~${pid}`] != null ? pid : null;
 }
+const LIM = 8; // horas máximas por pessoa por dia
+const TIPOS_AUS = ['Férias', 'Ausência', 'Baixa', 'Formação'];
+function absOn(pid, k) { for (const a of S.ausencias.values()) if (a.pessoa === pid && a.inicio <= k && (a.fim || a.inicio) >= k) return a; return null; }
+function dayHours(di) { // pid -> horas no dia (todas as obras)
+  const m = new Map();
+  for (const [, d] of S.docs) if (!d.oculta) for (const [k, h] of Object.entries(d.itens || {})) {
+    if (h == null) continue; const [dd, pid] = k.split('~'); if (+dd !== di) continue;
+    m.set(pid, (m.get(pid) || 0) + +h);
+  }
+  return m;
+}
+const reqN = o => { const m = String(o?.pessoas || '').match(/\d+/); return m ? +m[0] : 0; };
+function availOn(di) { const k = key(addD(S.week, di)); return pessoaList().filter(p => p.ativo !== false && !S.ausentes.has(p.id) && !absOn(p.id, k)); }
+function needOn(di) { return weekObras().filter(o => o.estado !== 'Concluído' && inRange(o.id, di)).reduce((a, o) => a + reqN(o), 0); }
 function dayUse(di) { // pid -> [obraId]
   const m = new Map();
   for (const [oid, d] of S.docs) if (!d.oculta) for (const [k, h] of Object.entries(d.itens || {})) {
@@ -469,13 +513,21 @@ function renderWeek() {
   const obras = weekObras();
   // resumo por dia
   let dh = '';
+  const shortages = [];
   for (let di = 0; di < 7; di++) {
-    const use = dayUse(di);
+    const use = dayUse(di), hrs = dayHours(di), k = key(addD(s, di));
     let h = 0; for (const o of obras) for (const x of items(o.id, di)) h += x.h;
-    const conf = [...use.values()].filter(v => v.length > 1).length;
-    dh += `<div class="${conf ? 'warn' : ''}"><span>${DIA[di].slice(0,3)} ${ddmm(addD(s, di))}</span><b>${use.size}</b><span>${conf ? conf + (conf > 1 ? ' pessoas em 2 obras' : ' pessoa em 2 obras') : (use.size ? fh(h) + ' h' : 'ninguém')}</span></div>`;
+    const over = [...hrs.values()].filter(v => v > LIM).length;
+    const absUsed = [...use.keys()].filter(pid => absOn(pid, k)).length;
+    const need = di < 5 ? needOn(di) : 0, avail = availOn(di).length;
+    if (need > avail) shortages.push(`${DIA[di].slice(0,3)} ${ddmm(addD(s, di))}: pedem ${need}, há ${avail}`);
+    const msg = over ? `${over} com mais de ${LIM} h` : absUsed ? `${absUsed} de férias/ausente` : need > avail ? `faltam ${need - avail} pessoas` : (use.size ? fh(h) + ' h' : 'ninguém');
+    dh += `<div class="${over || absUsed || need > avail ? 'warn' : ''}"><span>${DIA[di].slice(0,3)} ${ddmm(addD(s, di))}</span><b>${use.size}</b><span>${esc(msg)}</span><span class="dn">${di < 5 && need ? `Pedidas ${need} · disponíveis ${avail}` : `Disponíveis ${avail}`}</span></div>`;
   }
   $('#days').innerHTML = dh;
+  $('#alert').hidden = !shortages.length;
+  if (shortages.length) $('#alert').innerHTML = `<b>Faltam pessoas esta semana.</b> O nº de pessoas pedido pelas obras é maior do que o de pessoas disponíveis: ${shortages.map(esc).join(' · ')}.`;
+  renderDisp();
   const box = $('#gridbox');
   if (!S.loadedW && !obras.length) { box.innerHTML = `<div class="empty"><h2>A carregar a semana…</h2></div>`; return; }
   if (!obras.length) {
@@ -494,7 +546,7 @@ function renderWeek() {
   }
   for (let di = 0; di < 7; di++) {
     const we = di > 4 ? ' we' : '';
-    const use = dayUse(di);
+    const use = dayUse(di), hrs = dayHours(di), dk = key(addD(s, di));
     h += `<div class="g gd${we}">${DIA[di]}<small>${ddmm(addD(s, di))}</small></div>`;
     for (const o of obras) {
       const its = items(o.id, di);
@@ -504,9 +556,11 @@ function renderWeek() {
         th += x.h;
         const p = S.pessoas.get(x.pid);
         const other = (use.get(x.pid) || []).filter(id => id !== o.id);
-        const tip = other.length ? `Também em ${other.map(id => S.obras.get(id)?.nome || '?').join(', ')}` : '';
+        const tot = hrs.get(x.pid) || 0, over = tot > LIM, ab = absOn(x.pid, dk);
+        const tip = [over ? `${fh(tot)} h neste dia (máximo ${LIM} h)` : '', other.length ? `Também em ${other.map(id => S.obras.get(id)?.nome || '?').join(', ')}` : '', ab ? `${ab.tipo} neste dia` : ''].filter(Boolean).join(' · ');
         const boss = x.pid === chefe(o.id, di);
-        h += `<button class="chip${other.length ? ' cf' : ''}${boss && !other.length ? ' boss' : ''}" data-a="chip" data-o="${esc(o.id)}" data-d="${di}" data-p="${esc(x.pid)}" title="${esc(tip)}"><span class="n">${other.length ? '⚠ ' : ''}${esc(p?.nome || 'Pessoa removida')}</span>${boss ? '<span class="bt">Chefe</span>' : ''}<span class="h">${fh(x.h)} h</span></button>`;
+        const cls = over ? ' cf' : ab ? ' abs' : boss ? ' boss' : other.length ? ' multi' : '';
+        h += `<button class="chip${cls}" data-a="chip" data-o="${esc(o.id)}" data-d="${di}" data-p="${esc(x.pid)}" title="${esc(tip)}"><span class="n">${over ? '⚠ ' : ''}${esc(p?.nome || 'Pessoa removida')}</span>${ab ? `<span class="bt">${esc(ab.tipo)}</span>` : boss ? '<span class="bt">Chefe</span>' : other.length && !over ? '<span class="bt">+1 obra</span>' : ''}<span class="h">${fh(x.h)} h</span></button>`;
       }
       if (S.canWrite) h += `<button class="add" data-a="pick" data-o="${esc(o.id)}" data-d="${di}">+ Pessoa</button>`;
       if (its.length) h += `<div class="tot">${its.length} ${its.length > 1 ? 'pessoas' : 'pessoa'} · ${fh(th)} h</div>`;
@@ -592,18 +646,20 @@ function openPicker(obraId, di) {
   hin.addEventListener('change', () => { S.lastH = readH(hin); ls.set('lastH', S.lastH); });
   const draw = () => {
     const q = $('#pq').value.trim().toLowerCase();
-    const use = dayUse(di); const here = new Set(items(obraId, di).map(x => x.pid));
+    const use = dayUse(di), hrs = dayHours(di); const here = new Set(items(obraId, di).map(x => x.pid));
     let html = '', grp = null, hidden = 0;
     const rank = e => e === 'Movecho' ? '0' : '1' + (e || '');
     const list = pessoaList().filter(p => p.ativo !== false).sort((a,b) => rank(a.empresa).localeCompare(rank(b.empresa)));
     for (const p of list) {
       if (q && !(`${p.nome} ${p.empresa} ${p.funcao}`.toLowerCase().includes(q))) continue;
-      if (S.ausentes.has(p.id) && !S.showAll && !here.has(p.id)) { hidden++; continue; }
+      const dk = key(d), ab = absOn(p.id, dk);
+      if ((S.ausentes.has(p.id) || ab) && !S.showAll && !here.has(p.id)) { hidden++; continue; }
       if (p.empresa !== grp) { grp = p.empresa; html += `<div class="pg">${esc(grp || 'Sem empresa')}</div>`; }
       const sel = here.has(p.id);
       const other = (use.get(p.id) || []).filter(id => id !== obraId);
-      const st = sel ? 'Nesta obra ✓' : other.length ? 'Já em ' + other.map(id => S.obras.get(id)?.nome || '?').join(', ') : 'Livre';
-      html += `<button class="pr${sel ? ' sel' : ''}" data-pp="${esc(p.id)}"><span class="n">${esc(p.nome)}</span><span class="s${!sel && other.length ? ' b' : ''}">${esc(st)}</span></button>`;
+      const used = hrs.get(p.id) || 0;
+      const st = sel ? `Nesta obra ✓${used > LIM ? ` · ${fh(used)} h no dia` : ''}` : ab ? `${ab.tipo}${ab.fim ? ' até ' + ddmm(parse(ab.fim)) : ''}` : S.ausentes.has(p.id) ? 'Não disponível esta semana' : other.length ? `Em ${other.map(id => S.obras.get(id)?.nome || '?').join(', ')} · ${used >= LIM ? `já tem ${fh(used)} h` : `${fh(LIM - used)} h livres`}` : 'Livre';
+      html += `<button class="pr${sel ? ' sel' : ''}" data-pp="${esc(p.id)}"><span class="n">${esc(p.nome)}</span><span class="s${!sel && (other.length || ab || S.ausentes.has(p.id)) ? ' b' : ''}${!sel && used >= LIM ? ' r' : ''}">${esc(st)}</span></button>`;
     }
     $('#pl').innerHTML = (html || '<p class="meta">Ninguém disponível encontrado.</p>') + (hidden || S.showAll ? `<p class="meta"><button class="btn" id="pall" type="button">${S.showAll ? 'Mostrar só os disponíveis' : `Mostrar também ${hidden} não ${hidden > 1 ? 'disponíveis' : 'disponível'} esta semana`}</button></p>` : '');
   };
@@ -615,7 +671,12 @@ function openPicker(obraId, di) {
     const pid = b.dataset.pp; const here = items(obraId, di).some(x => x.pid === pid);
     const rep = $('#prep').checked ? [0,1,2,3,4].filter(x => x === di || inRange(obraId, x)) : [di];
     if (here) setH(obraId, di, pid, null);
-    else setH(obraId, di, pid, readH(hin), rep);
+    else {
+      const used = dayHours(di).get(pid) || 0, want = readH(hin);
+      const hh = used > 0 && used < LIM && used + want > LIM ? LIM - used : want;
+      setH(obraId, di, pid, hh, rep);
+      if (used + hh > LIM) toast(`${S.pessoas.get(pid)?.nome || 'Esta pessoa'} fica com ${fh(used + hh)} h neste dia (máximo ${LIM} h).`);
+    }
   });
   $('#pok').addEventListener('click', closeDlg);
 }
@@ -630,10 +691,12 @@ function openChip(obraId, di, pid) {
   const o = S.obras.get(obraId), p = S.pessoas.get(pid); const cur = items(obraId, di).find(x => x.pid === pid);
   if (!cur) return;
   const use = dayUse(di); const other = (use.get(pid) || []).filter(id => id !== obraId);
+  const tot = dayHours(di).get(pid) || 0, ab = absOn(pid, key(addD(S.week, di)));
   if (!S.canWrite) return;
   openDlg(`<header><h2 id="dt">${esc(p?.nome || 'Pessoa')}</h2><div class="sub">${esc(o.nome)} · ${DIA[di]} ${ddmm(addD(S.week, di))}</div></header>
    <div class="body">
-    ${other.length ? `<p class="chip cf" style="display:block">Também está em ${esc(other.map(id => S.obras.get(id)?.nome || '?').join(', '))} neste dia.</p>` : ''}
+    ${other.length ? `<p class="chip ${tot > LIM ? 'cf' : 'multi'}" style="display:block">Também está em ${esc(other.map(id => S.obras.get(id)?.nome || '?').join(', '))} neste dia. Total: ${fh(tot)} h${tot > LIM ? ` (passa as ${LIM} h)` : ''}.</p>` : tot > LIM ? `<p class="chip cf" style="display:block">${fh(tot)} h neste dia: passa as ${LIM} h.</p>` : ''}
+    ${ab ? `<p class="chip abs" style="display:block">${esc(ab.tipo)} de ${esc(ddmm(parse(ab.inicio)))} a ${esc(ddmm(parse(ab.fim || ab.inicio)))}${ab.nota ? ' · ' + esc(ab.nota) : ''}.</p>` : ''}
     <div class="fld"><label for="ch">Horas</label>${hourCtl('ch', cur.h)}</div>
     <label class="ck"><input type="checkbox" id="cboss" ${chefe(obraId, di) === pid ? 'checked' : ''}> Chefe de obra neste dia</label>
     <div class="fld"><label for="cm">Mudar para outra obra neste dia</label><select id="cm"><option value="">Manter em ${esc(o.nome)}</option>${weekObras().filter(x => x.id !== obraId).map(x => `<option value="${esc(x.id)}">${esc(x.nome)}</option>`).join('')}</select></div>
@@ -654,6 +717,72 @@ function openChip(obraId, di, pid) {
     }
     closeDlg();
   });
+}
+
+// painel do fundo: quem está disponível
+function renderDisp() {
+  const box = $('#dsp'); if (!box) return;
+  const s = S.week; const act = pessoaList().filter(p => p.ativo !== false);
+  const rank = e => e === 'Movecho' ? '0' : '1' + (e || '');
+  const av = act.filter(p => !S.ausentes.has(p.id)).sort((a, b) => rank(a.empresa).localeCompare(rank(b.empresa)));
+  const out = act.filter(p => S.ausentes.has(p.id));
+  const days = [0,1,2,3,4,5,6].map(di => ({ di, k: key(addD(s, di)), use: dayUse(di), hrs: dayHours(di) }));
+  const absW = [...S.ausencias.values()].filter(a => a.inicio <= key(addD(s, 6)) && (a.fim || a.inicio) >= key(s));
+  let rows = '', g = null;
+  for (const p of av) {
+    if (p.empresa !== g) { g = p.empresa; rows += `<tr><td colspan="10" class="grp"><b>${esc(g || 'Sem empresa')}</b></td></tr>`; }
+    const wd = days.slice(0, 5).map(d => absOn(p.id, d.k) ? 'a' : (d.use.get(p.id) || []).length ? 'w' : 'f');
+    const nW = days.filter(d => (d.use.get(p.id) || []).length).length, nF = wd.filter(x => x === 'f').length;
+    rows += `<tr class="${nW ? '' : 'none'}"><td><b>${esc(p.nome)}</b><div class="fn">${esc(p.funcao || '')}</div></td><td><div class="dbar" title="${nW} ${nW === 1 ? 'dia atribuído' : 'dias atribuídos'}${nF ? ` · ${nF} ${nF === 1 ? 'dia útil livre' : 'dias úteis livres'}` : ''}">${wd.map(x => `<i class="${x}"></i>`).join('')}</div><span class="dnum">${nW ? `${nW} ${nW === 1 ? 'dia' : 'dias'}` : 'Sem obra'}${nF && nW ? ` · ${nF} livre${nF > 1 ? 's' : ''}` : ''}</span></td>` + days.map(d => {
+      const ab = absOn(p.id, d.k), os = d.use.get(p.id) || [], h = d.hrs.get(p.id) || 0;
+      if (ab && os.length) return `<td class="full" title="Está marcado numa obra mas tem ${esc(ab.tipo.toLowerCase())}">⚠ ${esc(ab.tipo)} · em obra</td>`;
+      if (ab) return `<td class="ab">${esc(ab.tipo)}</td>`;
+      if (!os.length) return `<td class="free">Livre</td>`;
+      return `<td class="${h > LIM ? 'full' : 'busy'}" title="${esc(os.map(id => S.obras.get(id)?.nome || '?').join(', '))}">${esc(os.map(id => (S.obras.get(id)?.nome || '?').split(' ')[0]).join(' + '))} · ${fh(h)} h</td>`;
+    }).join('') + '</tr>';
+  }
+  const freeMon = days.slice(0, 5).map(d => av.filter(p => !absOn(p.id, d.k) && !(d.use.get(p.id) || []).length).length);
+  const noWork = av.filter(p => !days.some(d => (d.use.get(p.id) || []).length) && !days.slice(0, 5).every(d => absOn(p.id, d.k)));
+  box.innerHTML = `<h2>Disponíveis esta semana · ${av.length}</h2>
+   ${noWork.length ? `<p class="nw"><b>${noWork.length} ${noWork.length === 1 ? 'pessoa disponível ainda sem' : 'pessoas disponíveis ainda sem'} nenhum dia atribuído:</b> ${noWork.map(p => esc(p.nome)).join(', ')}</p>` : av.length ? '<p class="nw ok">Todas as pessoas disponíveis têm pelo menos um dia atribuído.</p>' : ''}
+   <div class="bar"><span class="meta" style="margin:0">Livres por dia útil: ${freeMon.map((n, i) => `${DIA[i].slice(0,3)} ${n}`).join(' · ')}</span><span class="sp"></span>${S.canWrite ? '<button class="btn" data-a="disp">Escolher disponíveis</button><button class="btn" data-a="newaus">+ Férias ou ausência</button>' : ''}</div>
+   <div class="scroll"><table><thead><tr><th>Nome</th><th>Dias atribuídos</th>${days.map(d => `<th>${DIA[d.di].slice(0,3)} ${ddmm(addD(s, d.di))}</th>`).join('')}</tr></thead><tbody>${rows || '<tr><td colspan="10">Ninguém marcado como disponível nesta semana.</td></tr>'}</tbody></table></div>
+   ${absW.length ? `<p class="out"><b>Férias e ausências nesta semana:</b> ${absW.map(a => `<button class="lnk" data-a="editaus" data-id="${esc(a.id)}">${esc(S.pessoas.get(a.pessoa)?.nome || '?')} · ${esc(a.tipo)} ${esc(ddmm(parse(a.inicio)))}–${esc(ddmm(parse(a.fim || a.inicio)))}</button>`).join(', ')}</p>` : ''}
+   ${out.length ? `<p class="out"><b>Não disponíveis esta semana:</b> ${out.map(p => esc(p.nome)).join(', ')}</p>` : ''}`;
+}
+$('#dsp').addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  if (b.dataset.a === 'disp') openDisp();
+  if (b.dataset.a === 'newaus') openAus(null);
+  if (b.dataset.a === 'editaus') openAus(b.dataset.id);
+});
+
+// férias e ausências
+function openAus(id, pid) {
+  const a = id ? S.ausencias.get(id) : { pessoa: pid || '', tipo: 'Férias', inicio: key(S.week), fim: key(addD(S.week, 4)), nota: '' };
+  if (!a) return;
+  const ppl = pessoaList().filter(p => p.ativo !== false || p.id === a.pessoa);
+  openDlg(`<header><h2 id="dt">${id ? 'Editar férias ou ausência' : 'Marcar férias ou ausência'}</h2><div class="sub">Nesses dias a pessoa não aparece para escolher e, se já estiver marcada numa obra, fica assinalada.</div></header>
+   <form class="body" id="af">
+    <div class="fld"><label for="a-p">Pessoa</label><select id="a-p" required><option value="">Escolha…</option>${ppl.map(p => `<option value="${esc(p.id)}" ${p.id === a.pessoa ? 'selected' : ''}>${esc(p.nome)} · ${esc(p.empresa || '')}</option>`).join('')}</select></div>
+    <div class="fld"><label for="a-t">Tipo</label><select id="a-t">${TIPOS_AUS.map(t => `<option ${t === a.tipo ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
+    <div class="row2"><div class="fld"><label for="a-i">De</label><input type="date" id="a-i" value="${esc(a.inicio)}" required></div><div class="fld"><label for="a-f">Até</label><input type="date" id="a-f" value="${esc(a.fim || a.inicio)}"></div></div>
+    <div class="fld"><label for="a-n">Nota</label><input type="text" id="a-n" value="${esc(a.nota || '')}"></div>
+   </form>
+   <footer>${id && S.canWrite ? '<button class="btn dng" id="adel">Apagar</button>' : ''}<span class="sp"></span><button class="btn" id="ax">Cancelar</button>${S.canWrite ? '<button class="btn pri" id="aok">Guardar</button>' : ''}</footer>`);
+  $('#ax').addEventListener('click', closeDlg);
+  const save = async () => {
+    const pessoa = $('#a-p').value; let ini = $('#a-i').value, fim = $('#a-f').value || ini;
+    if (!pessoa) { $('#a-p').focus(); return; } if (!ini) { $('#a-i').focus(); return; }
+    if (fim < ini) [ini, fim] = [fim, ini];
+    const body = { pessoa, tipo: $('#a-t').value, inicio: ini, fim, nota: $('#a-n').value.trim() };
+    const ref = id ? S.db.collection('ausencias').doc(id) : S.db.collection('ausencias').doc();
+    closeDlg();
+    try { await ref.set(body); toast(`${body.tipo} de ${S.pessoas.get(pessoa)?.nome || ''} guardada.`); } catch (e) { fail(e); }
+  };
+  $('#af').addEventListener('submit', e => { e.preventDefault(); save(); });
+  $('#aok')?.addEventListener('click', save);
+  $('#adel')?.addEventListener('click', async () => { const prev = { ...a }; delete prev.id; closeDlg(); try { await S.db.collection('ausencias').doc(id).delete(); toast('Apagado.', () => S.db.collection('ausencias').doc(id).set(prev).catch(fail)); } catch (e) { fail(e); } });
 }
 
 // disponíveis nesta semana
@@ -947,9 +1076,14 @@ function renderEquipa() {
   const q = $('#esearch').value.trim().toLowerCase();
   if (!S.pLoaded) { $('#etab').innerHTML = '<div class="empty"><h2>A carregar…</h2></div>'; return; }
   const list = pessoaList().filter(p => (!S.efil || p.empresa === S.efil) && (!q || `${p.nome} ${p.empresa} ${p.funcao} ${p.num}`.toLowerCase().includes(q)));
-  $('#etab').innerHTML = `<table class="stack"><thead><tr><th>Nome</th><th>Empresa</th><th>Função</th><th>Nº</th><th>Estado</th></tr></thead><tbody>${list.map(p => `<tr class="click${p.ativo === false ? ' off' : ''}" data-ep="${esc(p.id)}"><td><b>${esc(p.nome)}</b></td><td>${esc(p.empresa)}</td><td>${esc(p.funcao)}</td><td>${esc(p.num)}</td><td>${p.ativo === false ? 'Inativo' : 'Ativo'}</td></tr>`).join('')}</tbody></table>`;
+  $('#etab').innerHTML = `<table class="stack"><thead><tr><th>Nome</th><th>Empresa</th><th>Função</th><th>Nº</th><th>Estado</th><th>Férias e ausências</th></tr></thead><tbody>${list.map(p => { const today = key(new Date()); const ab = [...S.ausencias.values()].filter(a => a.pessoa === p.id && (a.fim || a.inicio) >= today).sort((x, y) => x.inicio.localeCompare(y.inicio));
+    return `<tr class="click${p.ativo === false ? ' off' : ''}" data-ep="${esc(p.id)}"><td><b>${esc(p.nome)}</b></td><td>${esc(p.empresa)}</td><td>${esc(p.funcao)}</td><td>${esc(p.num)}</td><td>${p.ativo === false ? 'Inativo' : 'Ativo'}</td><td>${ab.map(a => `<button class="lnk" data-ea="${esc(a.id)}">${esc(a.tipo)} ${esc(ddmm(parse(a.inicio)))}–${esc(ddmm(parse(a.fim || a.inicio)))}</button>`).join(', ') || (S.canWrite ? `<button class="lnk" data-na="${esc(p.id)}">+ marcar</button>` : '')}</td></tr>`; }).join('')}</tbody></table>`;
 }
-$('#etab').addEventListener('click', e => { const r = e.target.closest('[data-ep]'); if (r) openPessoa(r.dataset.ep); });
+$('#etab').addEventListener('click', e => {
+  const ea = e.target.closest('[data-ea]'); if (ea) { e.stopPropagation(); openAus(ea.dataset.ea); return; }
+  const na = e.target.closest('[data-na]'); if (na) { e.stopPropagation(); openAus(null, na.dataset.na); return; }
+  const r = e.target.closest('[data-ep]'); if (r) openPessoa(r.dataset.ep); });
+$('#eaus').addEventListener('click', () => openAus(null));
 $('#efil').addEventListener('change', e => { S.efil = e.target.value; renderEquipa(); });
 $('#esearch').addEventListener('input', renderEquipa);
 $('#enew').addEventListener('click', () => openPessoa(null));
@@ -1153,7 +1287,7 @@ async function buildReport(a, b, label) {
   const group = (arr, f) => { const m = new Map(); for (const x of arr) { const k = f(x); if (!m.has(k)) m.set(k, []); m.get(k).push(x); } return m; };
   // conflitos
   const byPD = group(recs, r => r.pid + '|' + r.ds);
-  const conflicts = [...byPD.values()].filter(v => new Set(v.map(r => r.oid)).size > 1);
+  const conflicts = [...byPD.values()].filter(v => sum(v, r => r.h) > LIM);
   const cfKey = new Set(conflicts.map(v => v[0].pid + '|' + v[0].ds));
   const totH = sum(recs, r => r.h);
   const people = new Set(recs.map(r => r.pid));
@@ -1184,7 +1318,7 @@ async function buildReport(a, b, label) {
   for (let c = 1; c <= 14; c++) rs.widths[c] = 13.5;
   head(rs, 'RELATÓRIO DAS EQUIPAS DE MONTAGEM', 14);
   const kpis = [[totH, 'Horas registadas', 'kpiv1'], [people.size, 'Pessoas com horas', 'kpiv'], [obras.filter(x => x.h > 0).length, 'Obras com equipa', 'kpiv'], [diasPessoa, 'Dias de trabalho (pessoa × dia)', 'kpiv'],
-    [diasPessoa ? totH / diasPessoa : 0, 'Média de horas por dia', 'kpiv1'], [totH ? extH / totH : 0, 'Horas de externos', 'kpip'], [conflicts.length, 'Vezes em 2 obras no mesmo dia', 'kpiv']];
+    [diasPessoa ? totH / diasPessoa : 0, 'Média de horas por dia', 'kpiv1'], [totH ? extH / totH : 0, 'Horas de externos', 'kpip'], [conflicts.length, `Dias com mais de ${LIM} h`, 'kpiv']];
   kpis.forEach(([v, l, st], i) => { const c = 1 + i * 2; rs.set(4, c, v, st); rs.merge(4, c, 4, c + 1, st); rs.set(5, c, l, 'kpil'); rs.merge(5, c, 5, c + 1, 'kpil'); });
   rs.heights[4] = 36; rs.heights[5] = 28;
   rs.set(7, 1, 'Principais conclusões', 'sec');
@@ -1198,7 +1332,7 @@ async function buildReport(a, b, label) {
   if (recs.length && idle) fin.push(`${idle} ${idle > 1 ? 'pessoas ativas não tiveram' : 'pessoa ativa não teve'} horas marcadas no período.`);
   const noTeam = obras.filter(x => !x.h && x.o.estado !== 'Concluído').length;
   if (noTeam) fin.push(`${noTeam} ${noTeam > 1 ? 'obras previstas para o período não têm' : 'obra prevista para o período não tem'} ninguém marcado.`);
-  fin.push(conflicts.length ? `Houve ${conflicts.length} ${conflicts.length > 1 ? 'casos' : 'caso'} de pessoas em 2 obras no mesmo dia (ver CONFLITOS).` : 'Ninguém está em 2 obras no mesmo dia.');
+  fin.push(conflicts.length ? `Houve ${conflicts.length} ${conflicts.length > 1 ? 'casos' : 'caso'} de pessoas com mais de ${LIM} h no mesmo dia (ver CONFLITOS).` : `Ninguém passou as ${LIM} h num dia.`);
   if (totH) fin.push(`${Math.round(extH / totH * 100)}% das horas foram feitas por subempreiteiros e prestadores externos.`);
   fin.slice(0, 6).forEach((t, i) => { rs.set(8 + i, 1, '• ' + t, 'sub'); rs.merge(8 + i, 1, 8 + i, 14); });
 
@@ -1228,7 +1362,7 @@ async function buildReport(a, b, label) {
 
   // ---- PESSOAS
   const pe = new XSheet('PESSOAS'); pe.tab = '2E6F8E';
-  const ph = ['Nome', 'Empresa', 'Função', 'Horas', 'Dias', 'Média de horas por dia', 'Nº de obras', 'Obras', 'Dias como chefe de obra', 'Horas ao fim de semana', 'Dias em 2 obras'];
+  const ph = ['Nome', 'Empresa', 'Função', 'Horas', 'Dias', 'Média de horas por dia', 'Nº de obras', 'Obras', 'Dias como chefe de obra', 'Horas ao fim de semana', `Dias com mais de ${LIM} h`];
   head(pe, 'PESSOAS NO PERÍODO', ph.length); tableHead(pe, 4, ph);
   pess.forEach((x, i) => pe.row(5 + i, 1, [x.p.nome, x.p.empresa || '', x.p.funcao || '', x.h, x.days, x.days ? x.h / x.days : 0, x.obras.length, x.obras.join(', '), x.boss, x.we, x.cf], ['tdb', 'td', 'td', 'n1', 'n0', 'n1', 'n0', 'td', 'n0', 'n1', 'n0']));
   const pt = 5 + pess.length; pe.row(pt, 1, ['Total', '', '', totH, diasPessoa, diasPessoa ? totH / diasPessoa : 0, '', '', sum(pess, x => x.boss), sum(pess, x => x.we), sum(pess, x => x.cf)], ['tt', 'tt', 'tt', 'tn', 'tn', 'tn', 'tt', 'tt', 'tn', 'tn', 'tn']);
@@ -1257,9 +1391,9 @@ async function buildReport(a, b, label) {
   // ---- CONFLITOS
   const cf = new XSheet('CONFLITOS'); cf.tab = 'C00000';
   const ch = ['Data', 'Dia', 'Pessoa', 'Empresa', 'Obras', 'Horas no dia'];
-  head(cf, 'PESSOAS EM 2 OBRAS NO MESMO DIA', ch.length); tableHead(cf, 4, ch);
+  head(cf, `PESSOAS COM MAIS DE ${LIM} H NO MESMO DIA`, ch.length); tableHead(cf, 4, ch);
   conflicts.sort((x, y) => x[0].ds.localeCompare(y[0].ds)).forEach((v, i) => cf.row(5 + i, 1, [xDate(v[0].dt), DIA[v[0].di], P(v[0].pid).nome, P(v[0].pid).empresa || '', [...new Set(v.map(r => O(r.oid).nome))].join(' + '), sum(v, r => r.h)], ['date', 'tdc', 'tdb', 'td', 'td', 'n1']));
-  if (!conflicts.length) cf.set(5, 1, 'Ninguém esteve em 2 obras no mesmo dia neste período.', 'sub');
+  if (!conflicts.length) cf.set(5, 1, `Ninguém passou as ${LIM} h num dia neste período.`, 'sub');
   [12, 10, 22, 20, 50, 11].forEach((w, i) => cf.widths[i + 1] = w); cf.freeze = [5, 1];
 
   // ---- semanas (mapa)
@@ -1272,12 +1406,12 @@ async function buildReport(a, b, label) {
     const sh = new XSheet(`${pad(w.getDate())}_${pad(w.getMonth() + 1)} a ${pad(e.getDate())}_${pad(e.getMonth() + 1)}`);
     const last = 1 + obs.length * 2 || 3;
     sh.set(1, 1, `MAPA DE EQUIPAS · SEMANA ${isoWeek(w)} · ${ddmm(w)} A ${ddmm(e)}/${e.getFullYear()}`, 'title'); sh.merge(1, 1, 1, Math.max(last, 5), 'title'); sh.heights[1] = 26;
-    sh.set(2, 2, 'Chefe de obra', 'legboss'); sh.merge(2, 2, 2, 3, 'legboss'); sh.set(2, 4, 'Em 2 obras', 'legcf'); sh.merge(2, 4, 2, 5, 'legcf');
+    sh.set(2, 2, 'Chefe de obra', 'legboss'); sh.merge(2, 2, 2, 3, 'legboss'); sh.set(2, 4, `Mais de ${LIM} h no dia`, 'legcf'); sh.merge(2, 4, 2, 5, 'legcf');
     sh.set(3, 1, `Semana\n${isoWeek(w)}`, 'wcorner'); sh.merge(3, 1, 9, 1, 'wcorner'); sh.widths[1] = 13;
     const its = (oid, di) => { const d = docs.get(oid); if (!d || d.oculta) return []; const out = [];
       for (const [k, h] of Object.entries(d.itens)) { if (h == null) continue; const [dd, pid] = k.split('~'); if (+dd === di) out.push({ pid, h: +h, boss: d.chefe[di] === pid }); }
       return out.sort((x, y) => y.boss - x.boss || P(x.pid).nome.localeCompare(P(y.pid).nome)); };
-    const useDay = di => { const m = new Map(); for (const o of obs) for (const x of its(o.id, di)) m.set(x.pid, (m.get(x.pid) || 0) + 1); return m; };
+    const useDay = di => { const m = new Map(); for (const o of obs) for (const x of its(o.id, di)) m.set(x.pid, (m.get(x.pid) || 0) + x.h); return m; };
     obs.forEach((o, j) => { const c = 2 + j * 2; sh.widths[c] = 22; sh.widths[c + 1] = 7;
       const meta = [[3, o.nome, 'wobra'], [4, og(o).join(', ') || '—', 'wmeta'], [5, o.cliente ? 'Cliente: ' + o.cliente : 'Cliente: —', 'wmeta'], [6, o.pessoas ? 'Nº de pessoas: ' + o.pessoas : 'Nº de pessoas: —', 'wpax'], [7, o.notas || '', 'wmeta'], [8, o.estado || '', 'w' + (o.estado || 'Confirmado')]];
       for (const [r, v, st] of meta) { sh.set(r, c, v, st); sh.merge(r, c, r, c + 1, st); }
@@ -1289,7 +1423,7 @@ async function buildReport(a, b, label) {
       const d = addD(w, di); sh.set(r, 1, `${DIA[di]}\n${ddmm(d)}`, di > 4 ? 'wdaywe' : 'wday'); sh.merge(r, 1, r + n - 1, 1, di > 4 ? 'wdaywe' : 'wday');
       for (let i = 0; i < n; i++) obs.forEach((o, j) => { const c = 2 + j * 2, x = cols[j][i], t = i === 0 ? 't' : '';
         if (!x) { sh.set(r + i, c, null, i === 0 ? 'wpt' : 'wp'); sh.set(r + i, c + 1, null, i === 0 ? 'wht' : 'wh'); return; }
-        const cfx = (use.get(x.pid) || 0) > 1;
+        const cfx = (use.get(x.pid) || 0) > LIM;
         sh.set(r + i, c, (cfx ? '⚠ ' : '') + P(x.pid).nome, cfx ? 'wcf' + t : x.boss ? 'wboss' + t : 'wp' + t);
         sh.set(r + i, c + 1, x.h, x.boss && !cfx ? (i === 0 ? 'wbossht' : 'wbossh') : (i === 0 ? 'wht' : 'wh'));
         tot[j].h += x.h; tot[j].p.add(x.pid); });
@@ -1427,6 +1561,10 @@ show();
     if (!sn.metadata.fromCache) S.pLoaded = true;
     rerender();
   }, () => { S.pLoaded = true; rerender(); });
+  db.collection('ausencias').onSnapshot(sn => {
+    S.ausencias = new Map(sn.docs.map(d => [d.id, { id: d.id, ...d.data() }]));
+    rerender();
+  }, () => {});
   db.collection('gestores').onSnapshot(sn => {
     S.gestores = new Map(sn.docs.map(d => [d.id, { id: d.id, ...d.data() }]));
     if (!sn.metadata.fromCache) S.gLoaded = true;
