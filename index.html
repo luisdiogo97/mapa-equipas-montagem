@@ -744,7 +744,6 @@ function renderDisp() {
   const freeMon = days.slice(0, 5).map(d => av.filter(p => !absOn(p.id, d.k) && !(d.use.get(p.id) || []).length).length);
   const noWork = av.filter(p => !days.some(d => (d.use.get(p.id) || []).length) && !days.slice(0, 5).every(d => absOn(p.id, d.k)));
   box.innerHTML = `<h2>Disponíveis esta semana · ${av.length}</h2>
-   ${noWork.length ? `<p class="nw"><b>${noWork.length} ${noWork.length === 1 ? 'pessoa disponível ainda sem' : 'pessoas disponíveis ainda sem'} nenhum dia atribuído:</b> ${noWork.map(p => esc(p.nome)).join(', ')}</p>` : av.length ? '<p class="nw ok">Todas as pessoas disponíveis têm pelo menos um dia atribuído.</p>' : ''}
    <div class="bar"><span class="meta" style="margin:0">Livres por dia útil: ${freeMon.map((n, i) => `${DIA[i].slice(0,3)} ${n}`).join(' · ')}</span><span class="sp"></span>${S.canWrite ? '<button class="btn" data-a="disp">Escolher disponíveis</button><button class="btn" data-a="newaus">+ Férias ou ausência</button>' : ''}</div>
    <div class="scroll"><table><thead><tr><th>Nome</th><th>Dias atribuídos</th>${days.map(d => `<th>${DIA[d.di].slice(0,3)} ${ddmm(addD(s, d.di))}</th>`).join('')}</tr></thead><tbody>${rows || '<tr><td colspan="10">Ninguém marcado como disponível nesta semana.</td></tr>'}</tbody></table></div>
    ${absW.length ? `<p class="out"><b>Férias e ausências nesta semana:</b> ${absW.map(a => `<button class="lnk" data-a="editaus" data-id="${esc(a.id)}">${esc(S.pessoas.get(a.pessoa)?.nome || '?')} · ${esc(a.tipo)} ${esc(ddmm(parse(a.inicio)))}–${esc(ddmm(parse(a.fim || a.inicio)))}</button>`).join(', ')}</p>` : ''}
@@ -790,7 +789,7 @@ function openDisp() {
   const wk = wkKey(); let aus = new Set(S.ausentes);
   const rank = e => e === 'Movecho' ? '0' : '1' + (e || '');
   const list = pessoaList().filter(p => p.ativo !== false).sort((a,b) => rank(a.empresa).localeCompare(rank(b.empresa)));
-  openDlg(`<header><h2 id="dt">Quem está disponível</h2><div class="sub">Semana ${isoWeek(S.week)} · ${ddmm(S.week)} a ${ddmm(addD(S.week, 6))}. Só quem estiver marcado aparece para escolher.</div></header>
+  openDlg(`<header><h2 id="dt">Quem está disponível</h2><div class="sub">Semana ${isoWeek(S.week)} · ${ddmm(S.week)} a ${ddmm(addD(S.week, 6))}. Só quem estiver marcado aparece para escolher.${S.ausFrom && S.ausFrom !== wk ? ` Agora está igual à semana de ${ddmm(parse(S.ausFrom))}.` : ''} As semanas seguintes ficam iguais a esta até alguém as mudar.</div></header>
    <div class="body"><div class="bar"><button class="btn" id="da">Todos</button><button class="btn" id="dn">Nenhum</button><button class="btn" id="dpv">Igual à semana anterior</button></div><div id="dl"></div></div>
    <footer><span class="meta" id="dc" style="margin:0"></span><span class="sp"></span><button class="btn" id="dx">Cancelar</button>${S.canWrite ? '<button class="btn pri" id="dok">Guardar</button>' : ''}</footer>`);
   const draw = () => {
@@ -1524,10 +1523,13 @@ function subWeek() {
   clearTimeout(wTimer);
   wTimer = setTimeout(() => { if (!S.loadedW) setStatus('Sem ligação: os dados podem estar desatualizados.'); }, 10000);
   const wk = wkKey();
-  S.unsubA?.(); S.ausentes = new Set();
-  S.unsubA = S.db.collection('disponiveis').doc(wk).onSnapshot(sn => {
+  S.unsubA?.(); S.ausentes = new Set(); S.ausFrom = null;
+  S.unsubA = S.db.collection('disponiveis').where('semana', '<=', wk).onSnapshot(sn => {
     if (wk !== wkKey()) return;
-    S.ausentes = new Set(sn.exists ? sn.data().ausentes || [] : []);
+    // a semana herda os disponíveis da última semana anterior que foi alterada
+    const last = sn.docs.map(d => d.data()).filter(v => v.semana).sort((a, b) => b.semana.localeCompare(a.semana))[0];
+    S.ausentes = new Set(last ? last.ausentes || [] : []);
+    S.ausFrom = last ? last.semana : null;
     if (route() === 'semana') renderWeek();
     S.redrawPicker?.();
   }, () => {});
