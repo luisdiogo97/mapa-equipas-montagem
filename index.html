@@ -225,7 +225,9 @@ textarea{padding:10px;min-height:80px;width:100%}
 .gd.we{background:light-dark(#d8e3e9,#1b2a31)}
 .on{font-weight:700;font-size:14px;text-align:left;background:none;border:0;padding:0;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
 .meta{font-size:13px;color:var(--mute);margin:2px 0 6px}
-.pax{font-size:13px;margin-top:6px}
+.pax{font-size:13px;margin-top:6px;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:6px}
+.pax input{width:88px;padding:3px 6px;border:1px solid #c9d3dc;border-radius:6px;font:inherit;font-weight:700;text-align:center;background:#fff}
+.pax input::placeholder{color:#9aa6b2;font-weight:400}
 .chip.boss{border:2px solid #c99a06;background:light-dark(#fff3c4,#3a300c);font-weight:700}
 .chip .bt{font-size:11px;font-weight:700;color:light-dark(#7a5c00,#f3cf5a)}
 .lg{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);margin:-4px 0 10px}
@@ -560,7 +562,15 @@ function dayHours(di) { // pid -> horas no dia (todas as obras)
   }
   return m;
 }
-const reqN = o => { const m = String(o?.pessoas || '').match(/\d+/); return m ? +m[0] : 0; };
+const wPax = (o, docs = S.docs) => { const v = docs.get(o?.id)?.pax; return v != null && v !== '' ? String(v) : String(o?.pessoas || ''); };
+const reqN = o => { const m = wPax(o).match(/\d+/); return m ? +m[0] : 0; };
+function setPax(obraId, val) {
+  const wk = wkKey(), id = `${wk}_${obraId}`, ref = S.db.collection('alocacoes').doc(id);
+  return enqueue(id, async () => {
+    try { await ref.update({ pax: val }); }
+    catch (e) { if (e?.code !== 'invalid_argument') throw e; await ref.set({ semana: wk, obra: obraId, itens: {}, chefe: {}, pax: val }); }
+  }).catch(err => fail(err));
+}
 function availOn(di) { const k = key(addD(S.week, di)); return pessoaList().filter(p => p.ativo !== false && !S.ausentes.has(p.id) && !absOn(p.id, k)); }
 function needOn(di) { return weekObras().filter(o => o.estado !== 'Concluído' && inRange(o.id, di)).reduce((a, o) => a + reqN(o), 0); }
 function dayUse(di) { // pid -> [obraId]
@@ -612,7 +622,7 @@ function renderWeek() {
     h += `<div class="g gh">${S.canWrite ? `<button class="rmw" data-a="rmweek" data-o="${esc(o.id)}" aria-label="Tirar ${esc(o.nome)} desta semana" title="Tirar desta semana">×</button>` : ''}<button class="on" data-a="editobra" data-o="${esc(o.id)}">${esc(o.nome)}</button>
       <div class="meta">${meta || '&nbsp;'}</div>
       <select class="est ${esc(o.estado)}" data-a="estado" data-o="${esc(o.id)}" aria-label="Estado de ${esc(o.nome)}" ${S.canWrite ? '' : 'disabled'}>${ESTADOS.map(x => `<option ${x === o.estado ? 'selected' : ''}>${x}</option>`).join('')}</select>
-      ${o.pessoas ? `<div class="pax">Nº de pessoas: <b>${esc(o.pessoas)}</b></div>` : ''}
+      <label class="pax">Nº de pessoas <input type="text" data-a="pax" data-o="${esc(o.id)}" value="${esc(S.docs.get(o.id)?.pax ?? '')}" placeholder="${esc(o.pessoas || '—')}" aria-label="Nº de pessoas em ${esc(o.nome)} nesta semana" ${S.canWrite ? '' : 'disabled'}></label>
       ${o.notas ? `<div class="note">${esc(o.notas)}</div>` : ''}</div>`;
   }
   for (let di = 0; di < 7; di++) {
@@ -981,14 +991,15 @@ async function copyPrev() {
     }
     const cp = {}; const curC = S.docs.get(v.obra)?.chefe || {};
     for (const [d, pid] of Object.entries(v.chefe || {})) if (pid && patch[`${d}~${pid}`] != null && !curC[d]) cp[d] = pid;
-    if (Object.keys(patch).length && S.obras.has(v.obra) && !S.docs.get(v.obra)?.oculta) plan.push([v.obra, patch, cp]);
+    const px = v.pax && !S.docs.get(v.obra)?.pax ? v.pax : '';
+    if (Object.keys(patch).length && S.obras.has(v.obra) && !S.docs.get(v.obra)?.oculta) plan.push([v.obra, patch, cp, px]);
   }
   const n = plan.reduce((a, [, p]) => a + Object.keys(p).length, 0);
   if (!n) return toast('A semana anterior não tem nada para copiar para estas obras.');
   openDlg(`<header><h2 id="dt">Copiar semana anterior</h2><div class="sub">${n} marcações de ${plan.length} ${plan.length > 1 ? 'obras' : 'obra'}, no mesmo dia da semana. O que já está nesta semana fica como está.${skipped.size ? ` Não copia ${skipped.size} ${skipped.size > 1 ? 'pessoas que estão' : 'pessoa que está'} de férias, ausente ou não disponível: ${esc([...skipped].map(id => S.pessoas.get(id)?.nome || '?').join(', '))}.` : ''}</div></header>
     <footer><span class="sp"></span><button class="btn" id="cpx">Cancelar</button><button class="btn pri" id="cpok">Copiar</button></footer>`);
   $('#cpx').addEventListener('click', closeDlg);
-  $('#cpok').addEventListener('click', () => { const wk = wkKey(); for (const [o, p, c] of plan) writeItens(wk, o, p, c); closeDlg(); toast(`Copiadas ${n} marcações.`); });
+  $('#cpok').addEventListener('click', () => { const wk = wkKey(); for (const [o, p, c, px] of plan) { writeItens(wk, o, p, c); if (px) setPax(o, px); } closeDlg(); toast(`Copiadas ${n} marcações.`); });
 }
 
 // menu com opção "Outro…"
@@ -1013,7 +1024,7 @@ function openObra(id, preG) {
     <div class="fld"><label for="f-cliente">Cliente</label><input type="text" id="f-cliente" value="${esc(o.cliente)}"></div>
     <div class="row2"><div class="fld"><label for="f-ini">Início</label><input type="date" id="f-ini" value="${esc(o.inicio)}"></div>
     <div class="fld"><label for="f-fim">Fim</label><input type="date" id="f-fim" value="${esc(o.fim)}"></div></div>
-    <div class="fld"><label for="f-pax">Nº de pessoas</label><input type="text" id="f-pax" value="${esc(o.pessoas || '')}" placeholder="Ex.: 6, 2 a 3, A definir"></div>
+    <div class="fld"><label for="f-pax">Nº de pessoas habitual</label><input type="text" id="f-pax" value="${esc(o.pessoas || '')}" placeholder="Ex.: 6, 2 a 3, A definir"><span class="meta">Cada semana pode ter um número diferente, no mapa da semana.</span></div>
     <div class="fld"><label for="f-est">Estado</label><select id="f-est">${ESTADOS.map(x => `<option ${x === o.estado ? 'selected' : ''}>${x}</option>`).join('')}</select></div>
     <div class="fld"><label for="f-notas">Notas</label><textarea id="f-notas">${esc(o.notas)}</textarea></div>
    </form>
@@ -1413,7 +1424,7 @@ async function buildReport(a, b, label) {
   for (const d of snap.docs) {
     const v = d.data();
     if (!weekDocs.has(v.semana)) weekDocs.set(v.semana, new Map());
-    weekDocs.get(v.semana).set(v.obra, { itens: v.itens || {}, chefe: v.chefe || {}, oculta: !!v.oculta });
+    weekDocs.get(v.semana).set(v.obra, { itens: v.itens || {}, chefe: v.chefe || {}, oculta: !!v.oculta, pax: v.pax });
     if (v.oculta) continue;
     const ws = parse(v.semana);
     for (const [k, h] of Object.entries(v.itens || {})) {
@@ -1557,7 +1568,7 @@ async function buildReport(a, b, label) {
       return out.sort((x, y) => y.boss - x.boss || P(x.pid).nome.localeCompare(P(y.pid).nome)); };
     const useDay = di => { const m = new Map(); for (const o of obs) for (const x of its(o.id, di)) { const v = m.get(x.pid) || { h: 0, n: 0 }; v.h += x.h; v.n++; m.set(x.pid, v); } return m; };
     obs.forEach((o, j) => { const c = 2 + j * 2; sh.widths[c] = 22; sh.widths[c + 1] = 7;
-      const meta = [[3, o.nome, 'wobra'], [4, (og(o).join(', ') || '—') + (o.gap ? ' · GAP: ' + o.gap : ''), 'wmeta'], [5, o.cliente ? 'Cliente: ' + o.cliente : 'Cliente: —', 'wmeta'], [6, o.pessoas ? 'Nº de pessoas: ' + o.pessoas : 'Nº de pessoas: —', 'wpax'], [7, o.notas || '', 'wmeta'], [8, o.estado || '', 'w' + (o.estado || 'Confirmado')]];
+      const meta = [[3, o.nome, 'wobra'], [4, (og(o).join(', ') || '—') + (o.gap ? ' · GAP: ' + o.gap : ''), 'wmeta'], [5, o.cliente ? 'Cliente: ' + o.cliente : 'Cliente: —', 'wmeta'], [6, wPax(o, docs) ? 'Nº de pessoas: ' + wPax(o, docs) : 'Nº de pessoas: —', 'wpax'], [7, o.notas || '', 'wmeta'], [8, o.estado || '', 'w' + (o.estado || 'Confirmado')]];
       for (const [r, v, st] of meta) { sh.set(r, c, v, st); sh.merge(r, c, r, c + 1, st); }
       sh.set(9, c, 'Pessoa', 'wsub'); sh.set(9, c + 1, 'Horas', 'wsub'); });
     sh.heights[3] = 30; sh.heights[7] = 42;
@@ -1629,6 +1640,7 @@ $('#gridbox').addEventListener('click', e => {
   else if (a === 'addcol') openAddCol();
 });
 $('#gridbox').addEventListener('change', e => {
+  const px = e.target.closest('[data-a=pax]'); if (px) { setPax(px.dataset.o, px.value.trim()); return; }
   const s = e.target.closest('[data-a=estado]'); if (!s) return;
   const o = S.obras.get(s.dataset.o); if (!o) return;
   S.db.collection('obras').doc(o.id).update({ estado: s.value }).catch(fail);
@@ -1691,7 +1703,7 @@ function subWeek() {
   }, () => {});
   S.unsubW = S.db.collection('alocacoes').where('semana', '==', wk).onSnapshot(sn => {
     if (wk !== wkKey()) return;
-    S.docs = new Map(sn.docs.map(d => { const v = d.data(); return [v.obra, { itens: v.itens || {}, chefe: v.chefe || {}, oculta: !!v.oculta }]; }));
+    S.docs = new Map(sn.docs.map(d => { const v = d.data(); return [v.obra, { itens: v.itens || {}, chefe: v.chefe || {}, oculta: !!v.oculta, pax: v.pax }]; }));
     if (!sn.metadata.fromCache) { S.loadedW = true; clearTimeout(wTimer); setStatus(''); }
     if (route() === 'semana') renderWeek();
     S.redrawPicker?.();
