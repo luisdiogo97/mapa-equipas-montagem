@@ -478,6 +478,7 @@ const ddmm = d => `${pad(d.getDate())}/${pad(d.getMonth()+1)}`;
 const isoWeek = d => { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const n = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate()+4-n); const y0 = new Date(Date.UTC(t.getUTCFullYear(),0,1)); return Math.ceil(((t-y0)/864e5+1)/7); };
 const fh = h => (Math.round(h*10)/10).toLocaleString('pt-PT');
 const ESTADOS = ['Confirmado','Pendente','Concluído'];
+const GAPS = ['Sílvia Ferreira','José Ribeiro','David Esteves','José Carlos Inácio'];
 const og = o => Array.isArray(o.gestores) ? o.gestores.filter(Boolean) : (o.gestor ? [o.gestor] : []);
 const ls = { get(k, d) { try { const v = localStorage.getItem('mapa.'+k); return v == null ? d : JSON.parse(v); } catch { return d; } },
              set(k, v) { try { localStorage.setItem('mapa.'+k, JSON.stringify(v)); } catch {} } };
@@ -607,7 +608,7 @@ function renderWeek() {
   const cols = `minmax(96px,110px) repeat(${obras.length}, minmax(190px, 230px))`;
   let h = `<div class="grid" style="grid-template-columns:${cols}"><div class="g gh corner">Semana<b>${isoWeek(s)}</b></div>`;
   for (const o of obras) {
-    const meta = [og(o).join(', '), o.cliente].filter(Boolean).map(esc).join(' · ');
+    const meta = [og(o).join(', '), o.gap ? 'GAP: ' + o.gap : '', o.cliente].filter(Boolean).map(esc).join(' · ');
     h += `<div class="g gh">${S.canWrite ? `<button class="rmw" data-a="rmweek" data-o="${esc(o.id)}" aria-label="Tirar ${esc(o.nome)} desta semana" title="Tirar desta semana">×</button>` : ''}<button class="on" data-a="editobra" data-o="${esc(o.id)}">${esc(o.nome)}</button>
       <div class="meta">${meta || '&nbsp;'}</div>
       <select class="est ${esc(o.estado)}" data-a="estado" data-o="${esc(o.id)}" aria-label="Estado de ${esc(o.nome)}" ${S.canWrite ? '' : 'disabled'}>${ESTADOS.map(x => `<option ${x === o.estado ? 'selected' : ''}>${x}</option>`).join('')}</select>
@@ -1003,12 +1004,12 @@ function wirePick(id) {
 
 // ---------- obras ----------
 function openObra(id, preG) {
-  const o = id ? S.obras.get(id) : { nome: '', gestores: preG ? [preG] : [], cliente: '', inicio: '', fim: '', estado: 'Confirmado', notas: '' };
+  const o = id ? S.obras.get(id) : { nome: '', gestores: preG ? [preG] : [], cliente: '', inicio: '', fim: '', estado: 'Confirmado', notas: '', gap: '' };
   openDlg(`<header><h2 id="dt">${id ? 'Editar obra' : 'Nova obra'}</h2></header>
    <form class="body" id="of">
     <div class="fld"><label for="f-nome">Obra</label><input type="text" id="f-nome" required value="${esc(o.nome)}" autofocus></div>
     <div class="fld"><label>Gestores</label><div class="gbox">${gestorNames(og(o)).map(n => `<label class="ck"><input type="checkbox" data-gs="${esc(n)}" ${og(o).includes(n) ? 'checked' : ''}> ${esc(n)}</label>`).join('') || '<span class="meta">Acrescente gestores na aba Gestores.</span>'}</div></div>
-    
+    <div class="fld"><label for="f-gap">GAP (apoio à produção)</label><select id="f-gap"><option value="">Escolher GAP</option>${[...GAPS, ...(o.gap && !GAPS.includes(o.gap) ? [o.gap] : [])].map(x => `<option ${x === o.gap ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></div>
     <div class="fld"><label for="f-cliente">Cliente</label><input type="text" id="f-cliente" value="${esc(o.cliente)}"></div>
     <div class="row2"><div class="fld"><label for="f-ini">Início</label><input type="date" id="f-ini" value="${esc(o.inicio)}"></div>
     <div class="fld"><label for="f-fim">Fim</label><input type="date" id="f-fim" value="${esc(o.fim)}"></div></div>
@@ -1020,10 +1021,11 @@ function openObra(id, preG) {
   $('#ox').addEventListener('click', closeDlg);
   const save = async () => {
     const nome = $('#f-nome').value.trim(); if (!nome) { $('#f-nome').focus(); return; }
+    if (!$('#f-gap').value) { $('#f-gap').focus(); toast('Escolha o GAP da obra.'); return; }
     let ini = $('#f-ini').value, fim = $('#f-fim').value;
     if (ini && !fim) fim = ini; if (fim && !ini) ini = fim; if (ini > fim) [ini, fim] = [fim, ini];
     const gs = [...dlg.querySelectorAll('[data-gs]:checked')].map(x => x.dataset.gs);
-    const body = { nome, gestores: gs, gestor: gs.join(', '), cliente: $('#f-cliente').value.trim(), inicio: ini, fim, estado: $('#f-est').value, pessoas: $('#f-pax').value.trim(), notas: $('#f-notas').value.trim() };
+    const body = { nome, gestores: gs, gestor: gs.join(', '), gap: $('#f-gap').value, cliente: $('#f-cliente').value.trim(), inicio: ini, fim, estado: $('#f-est').value, pessoas: $('#f-pax').value.trim(), notas: $('#f-notas').value.trim() };
     const ref = id ? S.db.collection('obras').doc(id) : S.db.collection('obras').doc();
     closeDlg();
     try { await ref.set(body); toast(id ? 'Obra guardada.' : `Obra ${nome} criada.`); } catch (e) { fail(e); }
@@ -1049,10 +1051,10 @@ function renderObras() {
   const q = $('#osearch').value.trim().toLowerCase();
   document.querySelectorAll('#ofil button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.e === S.ofil)));
   $('#onew').hidden = !S.canWrite;
-  const list = obraList().filter(o => (!S.ofil || o.estado === S.ofil) && (!q || `${o.nome} ${og(o).join(' ')} ${o.cliente}`.toLowerCase().includes(q)));
+  const list = obraList().filter(o => (!S.ofil || o.estado === S.ofil) && (!q || `${o.nome} ${og(o).join(' ')} ${o.gap || ''} ${o.cliente}`.toLowerCase().includes(q)));
   if (!S.oLoaded) { $('#otab').innerHTML = '<div class="empty"><h2>A carregar…</h2></div>'; return; }
   if (!list.length) { $('#otab').innerHTML = `<div class="empty"><h2>Nenhuma obra</h2><p>${S.obras.size ? 'Nada corresponde ao filtro.' : 'Crie a primeira obra.'}</p></div>`; return; }
-  $('#otab').innerHTML = `<table class="stack"><thead><tr><th>Obra</th><th>Gestor</th><th>Cliente</th><th>Datas</th><th>Pessoas</th><th>Estado</th><th>Notas</th><th></th></tr></thead><tbody>${list.map(o => `<tr class="click" data-eo="${esc(o.id)}"><td><b>${esc(o.nome)}</b></td><td>${esc(og(o).join(', '))}</td><td>${esc(o.cliente)}</td><td>${o.inicio ? esc(ddmm(parse(o.inicio)) + ' a ' + ddmm(parse(o.fim)) + '/' + parse(o.fim).getFullYear()) : 'Sem data'}</td><td>${esc(o.pessoas || '')}</td><td><span class="pill ${esc(o.estado)}">${esc(o.estado)}</span></td><td>${esc(o.notas)}</td><td>${o.inicio ? `<button class="btn" data-go="${esc(o.inicio)}">Ver no mapa</button>` : ''}</td></tr>`).join('')}</tbody></table>`;
+  $('#otab').innerHTML = `<table class="stack"><thead><tr><th>Obra</th><th>Gestor</th><th>GAP</th><th>Cliente</th><th>Datas</th><th>Pessoas</th><th>Estado</th><th>Notas</th><th></th></tr></thead><tbody>${list.map(o => `<tr class="click" data-eo="${esc(o.id)}"><td><b>${esc(o.nome)}</b></td><td>${esc(og(o).join(', '))}</td><td>${esc(o.gap || '')}</td><td>${esc(o.cliente)}</td><td>${o.inicio ? esc(ddmm(parse(o.inicio)) + ' a ' + ddmm(parse(o.fim)) + '/' + parse(o.fim).getFullYear()) : 'Sem data'}</td><td>${esc(o.pessoas || '')}</td><td><span class="pill ${esc(o.estado)}">${esc(o.estado)}</span></td><td>${esc(o.notas)}</td><td>${o.inicio ? `<button class="btn" data-go="${esc(o.inicio)}">Ver no mapa</button>` : ''}</td></tr>`).join('')}</tbody></table>`;
 }
 $('#otab').addEventListener('click', e => {
   const g = e.target.closest('[data-go]'); if (g) { e.stopPropagation(); goWeek(monday(parse(g.dataset.go))); location.hash = 'semana'; return; }
@@ -1555,7 +1557,7 @@ async function buildReport(a, b, label) {
       return out.sort((x, y) => y.boss - x.boss || P(x.pid).nome.localeCompare(P(y.pid).nome)); };
     const useDay = di => { const m = new Map(); for (const o of obs) for (const x of its(o.id, di)) { const v = m.get(x.pid) || { h: 0, n: 0 }; v.h += x.h; v.n++; m.set(x.pid, v); } return m; };
     obs.forEach((o, j) => { const c = 2 + j * 2; sh.widths[c] = 22; sh.widths[c + 1] = 7;
-      const meta = [[3, o.nome, 'wobra'], [4, og(o).join(', ') || '—', 'wmeta'], [5, o.cliente ? 'Cliente: ' + o.cliente : 'Cliente: —', 'wmeta'], [6, o.pessoas ? 'Nº de pessoas: ' + o.pessoas : 'Nº de pessoas: —', 'wpax'], [7, o.notas || '', 'wmeta'], [8, o.estado || '', 'w' + (o.estado || 'Confirmado')]];
+      const meta = [[3, o.nome, 'wobra'], [4, (og(o).join(', ') || '—') + (o.gap ? ' · GAP: ' + o.gap : ''), 'wmeta'], [5, o.cliente ? 'Cliente: ' + o.cliente : 'Cliente: —', 'wmeta'], [6, o.pessoas ? 'Nº de pessoas: ' + o.pessoas : 'Nº de pessoas: —', 'wpax'], [7, o.notas || '', 'wmeta'], [8, o.estado || '', 'w' + (o.estado || 'Confirmado')]];
       for (const [r, v, st] of meta) { sh.set(r, c, v, st); sh.merge(r, c, r, c + 1, st); }
       sh.set(9, c, 'Pessoa', 'wsub'); sh.set(9, c + 1, 'Horas', 'wsub'); });
     sh.heights[3] = 30; sh.heights[7] = 42;
