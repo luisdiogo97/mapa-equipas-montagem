@@ -181,7 +181,7 @@ nav a[aria-current=page]{color:var(--ink);border-color:var(--red)}
 </style>
 <header>
  <div class="top"><h1>Mapa de equipas</h1><span id="status">A ligar…</span><div class="logo" role="img" aria-label="Movecho"></div></div>
- <nav id="nav"><a href="#semana">Semana</a><a href="#horas">Horas</a><a href="#obras">Obras</a><a href="#equipa">Equipa</a><a href="#gestores">Gestores</a><a href="#gaps">GAP</a></nav>
+ <nav id="nav"><a href="#semana">Semana</a><a href="#horas">Horas</a><a href="#obras">Obras</a><a href="#equipa">Equipa</a><a href="#gestores">Gestores</a><a href="#gaps">GAP</a><a href="#propostas">Propostas<span class="nb" id="pnb" hidden></span></a></nav>
 </header>
 
 <style>
@@ -249,6 +249,26 @@ textarea{padding:10px;min-height:80px;width:100%}
 .dfree h3{font-size:15px;margin:0 0 8px}
 .dfree h3 span{color:var(--mute);font-weight:400}
 .fp{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:3px 10px;margin:0 6px 6px 0;font-size:13px;background:var(--panel)}
+.g.prop{background:light-dark(#fdf6e3,#2a2414);border-left:2px dashed #ba7517;border-right:2px dashed #ba7517}
+.g.gh.prop{background:light-dark(#faeeda,#3a2e12);border-top:2px dashed #ba7517}
+.g.prop.off{background:light-dark(#d3dae1,#0c1418)}
+.ptag{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#854f0b;margin-bottom:4px}
+.pw{display:block;text-align:center;font-size:12px;color:#854f0b;padding:10px 0}
+.pact{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.btn.sm{min-height:30px;padding:0 10px;font-size:13px}
+.btn.ok{background:#3b6d11;border-color:#3b6d11;color:#fff}
+.btn.ok:hover{background:#27500a}
+.dcard.prop{border:2px dashed #ba7517}
+.nb[hidden]{display:none}
+.nb{display:inline-block;min-width:18px;height:18px;line-height:18px;border-radius:9px;background:#e0b400;color:#412402;font-size:11px;font-weight:700;text-align:center;margin-left:6px;padding:0 5px}
+.plst{border-top:1px solid var(--line)}
+.prow{display:flex;gap:16px;align-items:center;justify-content:space-between;padding:14px 4px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.pinfo{min-width:0;flex:1 1 380px}
+.pinfo .pn{font-weight:700;font-size:15px;margin-bottom:2px}
+.pinfo .meta{margin:2px 0 0}
+.prow .pact{margin:0;justify-content:flex-end}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;vertical-align:1px}
+.pill.pend{background:#faeeda;color:#633806}.pill.ok{background:#eaf3de;color:#27500a}.pill.no{background:#fcebeb;color:#791f1f}
 .meta.dt{font-weight:700;color:var(--ink)}
 .meta.nd{color:#9a6b00;font-weight:600}
 .g.off{background:light-dark(#d3dae1,#0c1418)}
@@ -342,6 +362,7 @@ button.wcb.ok:hover{background:#a9dfb3}
   <button class="btn" id="today">Esta semana</button>
   <div class="seg" role="group" aria-label="Vista"><button type="button" data-vista="semana">Semana</button><button type="button" data-vista="dia">Dia</button></div>
   <span class="sp"></span>
+  <button class="btn" id="propor" hidden>+ Propor instalação</button>
   <button class="btn" id="addcol">+ Obra nesta semana</button>
   <button class="btn" id="copy">Copiar semana anterior</button>
  </div>
@@ -409,6 +430,11 @@ td.grp{background:var(--panel);font-size:12px}
   <button class="btn pri" id="onew">+ Nova obra</button>
  </div>
  <div class="scroll" id="otab"></div>
+</section>
+
+<section id="v-propostas" hidden>
+ <div class="bar"><div class="seg" role="group" aria-label="Filtrar propostas" id="pfil"></div><span class="sp"></span><button class="btn pri" id="pnew">+ Propor instalação</button></div>
+ <div id="plist"></div>
 </section>
 
 <section id="v-gaps" hidden>
@@ -538,13 +564,15 @@ const ls = { get(k, d) { try { const v = localStorage.getItem('mapa.'+k); return
 
 // ---------- estado ----------
 const S = {
-  db: null, dl: null, canWrite: true,
+  db: null, dl: null, dataWrite: true, isAdmin: false,
+  // só os administradores planeiam; os restantes utilizadores só consultam
+  get canWrite() { return this.dataWrite && !!this.isAdmin; },
   pessoas: new Map(), obras: new Map(), docs: new Map(), // docs: obraId -> {itens}
   week: null, unsubW: null, loadedW: false, unsubA: null, ausentes: new Set(), showAll: false,
   pLoaded: false, oLoaded: false,
   hp: ls.get('hp', 'mes'), hm: 'obra', hobra: '', hval: null,
   gestores: new Map(), gLoaded: false, gsel: null, ausencias: new Map(), isAdmin: false,
-  ofil: '', efil: '', lastH: ls.get('lastH', 8), vista: ls.get('vista', 'semana'), dia: null,
+  ofil: '', efil: '', propostas: new Map(), pfil: 'Pendente', lastH: ls.get('lastH', 8), vista: ls.get('vista', 'semana'), dia: null,
 };
 {
   const saved = ls.get('week', null);
@@ -623,6 +651,7 @@ function dayHours(di) { // pid -> horas no dia (todas as obras)
 const wPax = (o, docs = S.docs) => { const v = docs.get(o?.id)?.pax; return v != null && v !== '' ? String(v) : String(o?.pessoas || ''); };
 const reqN = o => { const m = wPax(o).match(/\d+/); return m ? +m[0] : 0; };
 function setPax(obraId, val) {
+  if (!S.canWrite) return;
   const wk = wkKey(), id = `${wk}_${obraId}`, ref = S.db.collection('alocacoes').doc(id);
   return enqueue(id, async () => {
     try { await ref.update({ pax: val }); }
@@ -674,14 +703,15 @@ function curDia() {
   if (S.dia == null) { const t = Math.round((monday(new Date()) - S.week) / 864e5) === 0 ? (new Date().getDay() + 6) % 7 : 0; S.dia = t; }
   return S.dia;
 }
-function dayHTML(allObras) {
+function dayHTML(allObras, props = []) {
   const di = curDia(), d = addD(S.week, di), dk = key(d), fer = feriado(dk);
   const use = dayUse(di), hrs = dayHours(di);
   const obras = allObras.filter(o => inRange(o.id, di) || items(o.id, di).length);
   const fora = allObras.filter(o => !obras.includes(o));
   const livres = availOn(di).filter(p => !use.has(p.id));
   let h = `<div class="dayv"><div class="dhd"><button class="btn ico" data-a="dmove" data-s="-1" aria-label="Dia anterior">‹</button><h2>${DIAC[d.getDay()]}, ${ddmm(d)}/${d.getFullYear()}${fer ? ` <span class="fer">Feriado · ${esc(fer)}</span>` : ''}</h2><button class="btn ico" data-a="dmove" data-s="1" aria-label="Dia seguinte">›</button><span class="sp"></span><span class="meta">${obras.length} ${obras.length === 1 ? 'obra' : 'obras'} · ${use.size} ${use.size === 1 ? 'pessoa' : 'pessoas'} a trabalhar</span></div>`;
-  h += obras.length ? `<div class="dgrid">${obras.map(o => `<div class="dcard"><div class="g gh">${headHTML(o)}</div><div class="g dcell${di > 4 || fer ? ' we' : ''}">${cellHTML(o, di, use, hrs, dk)}</div></div>`).join('')}</div>` : `<div class="empty"><h2>Sem obras neste dia</h2></div>`;
+  const dprops = props.filter(q => propOn(q, dk));
+  h += obras.length || dprops.length ? `<div class="dgrid">${obras.map(o => `<div class="dcard"><div class="g gh">${headHTML(o)}</div><div class="g dcell${di > 4 || fer ? ' we' : ''}">${cellHTML(o, di, use, hrs, dk)}</div></div>`).join('')}${dprops.map(q => `<div class="dcard prop"><div class="g gh prop">${propHeadHTML(q)}</div><div class="g dcell prop"><span class="pw">a aguardar aprovação</span></div></div>`).join('')}</div>` : `<div class="empty"><h2>Sem obras neste dia</h2></div>`;
   if (fora.length) h += `<p class="meta" style="margin-top:12px">Esta semana, fora deste dia: ${fora.map(o => `<button class="lnk" data-a="editobra" data-o="${esc(o.id)}">${esc(o.nome)}</button>`).join(', ')}</p>`;
   h += `<div class="dfree"><h3>Livres neste dia <span>${livres.length}</span></h3>${livres.length ? livres.map(p => `<span class="fp">${esc(p.nome)}</span>`).join('') : '<span class="meta">Ninguém livre.</span>'}</div></div>`;
   return h;
@@ -713,21 +743,24 @@ function renderWeek() {
   document.querySelectorAll('[data-vista]').forEach(b => b.setAttribute('aria-pressed', b.dataset.vista === S.vista));
   const box = $('#gridbox');
   if (!S.loadedW && !obras.length) { box.innerHTML = `<div class="empty"><h2>A carregar a semana…</h2></div>`; return; }
-  if (!obras.length) {
+  const props = weekProps();
+  if (!obras.length && !props.length) {
     box.innerHTML = `<div class="empty"><h2>Sem obras nesta semana</h2><p>As obras aparecem aqui nas semanas entre a data de início e a de fim.</p>${S.canWrite ? '<button class="btn pri" data-a="newobra">+ Nova obra</button> <button class="btn" data-a="addcol">Pôr uma obra existente nesta semana</button>' : ''}</div>`;
     return;
   }
   document.querySelectorAll('[data-vista]').forEach(b => b.setAttribute('aria-pressed', b.dataset.vista === S.vista));
-  if (S.vista === 'dia') { box.innerHTML = dayHTML(obras); return; }
-  const cols = `minmax(96px,110px) repeat(${obras.length}, minmax(190px, 230px))`;
+  if (S.vista === 'dia') { box.innerHTML = dayHTML(obras, props); return; }
+  const cols = `minmax(96px,110px) repeat(${obras.length + props.length}, minmax(190px, 230px))`;
   let h = `<div class="grid" style="grid-template-columns:${cols}"><div class="g gh corner">Semana<b>${isoWeek(s)}</b></div>`;
   for (const o of obras) h += `<div class="g gh">${headHTML(o)}</div>`;
+  for (const q of props) h += `<div class="g gh prop">${propHeadHTML(q)}</div>`;
   for (let di = 0; di < 7; di++) {
     const we = di > 4 ? ' we' : '';
     const use = dayUse(di), hrs = dayHours(di), dk = key(addD(s, di));
     const fer = feriado(dk);
     h += `<div class="g gd${we || (fer ? ' we' : '')}"><button class="dlink" data-a="godia" data-d="${di}" title="Ver só este dia">${DIA[di]}<small>${ddmm(addD(s, di))}</small></button>${fer ? `<small class="fer">Feriado · ${esc(fer)}</small>` : ''}</div>`;
     for (const o of obras) h += `<div class="g${we}${inRange(o.id, di) ? '' : ' off'}">${cellHTML(o, di, use, hrs, dk)}</div>`;
+    for (const q of props) h += `<div class="g prop${we}${propOn(q, dk) ? '' : ' off'}">${propOn(q, dk) ? '<span class="pw">a aguardar aprovação</span>' : ''}</div>`;
   }
   h += `</div>`;
   const sc = box.querySelector('.gridw');
@@ -801,6 +834,7 @@ const readH = inp => { const v = Math.max(0, Math.min(24, parseFloat(String(inp.
 
 // escolher pessoas
 function openPicker(obraId, di) {
+  if (!S.canWrite) return;
   const o = S.obras.get(obraId); const d = addD(S.week, di);
   openDlg(`<header><h2 id="dt">Adicionar pessoas</h2><div class="sub">${esc(o.nome)} · ${DIA[di]} ${ddmm(d)}</div></header>
    <div class="body">
@@ -990,6 +1024,7 @@ function openDisp() {
 
 // tirar toda a gente de uma obra num dia (com Desfazer)
 function clearDay(obraId, di) {
+  if (!S.canWrite) return;
   const o = S.obras.get(obraId), its = items(obraId, di); if (!o || !its.length) return;
   const wk = wkKey(), boss = chefe(obraId, di);
   const patch = Object.fromEntries(its.map(x => [`${di}~${x.pid}`, null]));
@@ -1000,6 +1035,7 @@ function clearDay(obraId, di) {
 
 // copiar a equipa de um dia para os dias seguintes
 function copyDay(obraId, from, days) {
+  if (!S.canWrite) return;
   const o = S.obras.get(obraId); if (!o || !days.length) return;
   const src = items(obraId, from), boss = chefe(obraId, from), wk = wkKey();
   const patch = {}, cp = {}, skipped = new Set(); let n = 0;
@@ -1021,6 +1057,7 @@ function copyDay(obraId, from, days) {
 
 // tirar obra desta semana
 function rmWeek(obraId) {
+  if (!S.canWrite) return;
   const o = S.obras.get(obraId); if (!o) return;
   const wk = wkKey(), id = `${wk}_${obraId}`, ref = S.db.collection('alocacoes').doc(id);
   const d = S.docs.get(obraId);
@@ -1039,6 +1076,7 @@ function rmWeek(obraId) {
 
 // pôr obra existente na semana
 function openAddCol() {
+  if (!S.canWrite) return;
   const on = new Set(weekObras().map(o => o.id));
   const all = obraList();
   const list = [...all.filter(o => !on.has(o.id) && o.estado !== 'Concluído'), ...all.filter(o => !on.has(o.id) && o.estado === 'Concluído'), ...all.filter(o => on.has(o.id))];
@@ -1105,7 +1143,7 @@ function wirePick(id) {
 // ---------- obras ----------
 function openObra(id, preG, wk, preGap) {
   const o = id ? S.obras.get(id) : { nome: '', gestores: preG ? [preG] : [], cliente: '', inicio: '', fim: '', estado: 'Confirmado', notas: '', gap: preGap || '' };
-  openDlg(`<header><h2 id="dt">${id ? 'Editar obra' : 'Nova obra'}</h2></header>
+  openDlg(`<header><h2 id="dt">${!S.canWrite ? 'Obra' : id ? 'Editar obra' : 'Nova obra'}</h2></header>
    <form class="body" id="of">
     <div class="fld"><label for="f-nome">Obra</label><input type="text" id="f-nome" required value="${esc(o.nome)}" autofocus></div>
     <div class="fld"><label>Gestores</label><div class="gbox"><label class="ck"><input type="checkbox" data-gnone ${id && !og(o).length ? 'checked' : ''}> <span style="color:var(--mute)">Sem gestor definido</span></label>${gestorNames(og(o)).map(n => `<label class="ck"><input type="checkbox" data-gs="${esc(n)}" ${og(o).includes(n) ? 'checked' : ''}> ${esc(n)}</label>`).join('') || '<span class="meta">Acrescente gestores na aba Gestores.</span>'}</div></div>
@@ -1117,7 +1155,7 @@ function openObra(id, preG, wk, preGap) {
     <div class="fld"><label for="f-est">Estado</label><select id="f-est">${ESTADOS.map(x => `<option ${x === o.estado ? 'selected' : ''}>${x}</option>`).join('')}</select></div>
     <div class="fld"><label for="f-notas">Notas</label><textarea id="f-notas">${esc(o.notas)}</textarea></div>
    </form>
-   <footer>${id ? '<button class="btn dng" id="odel">Apagar</button>' : ''}<span class="sp"></span><button class="btn" id="ox">Cancelar</button>${S.canWrite ? '<button class="btn pri" id="ook">Guardar</button>' : ''}</footer>`);
+   <footer>${id && S.canWrite ? '<button class="btn dng" id="odel">Apagar</button>' : ''}<span class="sp"></span><button class="btn" id="ox">Cancelar</button>${S.canWrite ? '<button class="btn pri" id="ook">Guardar</button>' : ''}</footer>`);
   $('#ox').addEventListener('click', closeDlg);
   const save = async () => {
     const nome = $('#f-nome').value.trim(); if (!nome) { $('#f-nome').focus(); return; }
@@ -1143,6 +1181,7 @@ function openObra(id, preG, wk, preGap) {
   });
   $('#of').addEventListener('submit', e => { e.preventDefault(); save(); });
   $('#ook')?.addEventListener('click', save);
+  if (!S.canWrite) { dlg.querySelectorAll('input,select,textarea').forEach(x => x.disabled = true); const c = $('#ox'); if (c) c.textContent = 'Fechar'; }
   $('#odel')?.addEventListener('click', () => {
     const f = dlg.querySelector('footer');
     f.innerHTML = `<span>Apagar ${esc(o.nome)} e todas as horas marcadas nela?</span><span class="sp"></span><button class="btn" id="odn">Não</button><button class="btn dng" id="ody">Apagar</button>`;
@@ -1789,7 +1828,7 @@ $('#next').addEventListener('click', () => goWeek(addD(S.week, 7)));
 $('#today').addEventListener('click', () => { S.dia = null; goWeek(new Date()); });
 $('#jump').addEventListener('change', e => { if (e.target.value) goWeek(parse(e.target.value)); });
 $('#addcol').addEventListener('click', openAddCol);
-$('#copy').addEventListener('click', copyPrev);
+$('#copy').addEventListener('click', () => { if (S.canWrite) copyPrev(); });
 $('#gridbox').addEventListener('click', e => {
   const b = e.target.closest('[data-a]'); if (!b) return;
   const a = b.dataset.a;
@@ -1817,13 +1856,17 @@ document.addEventListener('keydown', e => {
   if (e.key === 'ArrowRight' && e.altKey) goWeek(addD(S.week, 7));
 });
 
-const VIEWS = ['semana', 'horas', 'obras', 'equipa', 'gestores', 'gaps'];
+const VIEWS = ['semana', 'horas', 'obras', 'equipa', 'gestores', 'gaps', 'propostas'];
 const ADMIN_VIEWS = ['equipa'];
 const route = () => { const h = location.hash.slice(1); return VIEWS.includes(h) && (S.isAdmin || !ADMIN_VIEWS.includes(h)) ? h : 'semana'; };
 function applyRole() {
   const a = S.isAdmin;
   document.querySelector('#nav a[href="#equipa"]').style.display = a ? '' : 'none';
   $('#xh').hidden = !a || !S.dl;
+  const pode = !!S.db && S.dataWrite && !a;
+  $('#propor').hidden = !pode; $('#pnew').hidden = !pode;
+  const n = [...S.propostas.values()].filter(q => q.estado === 'Pendente').length;
+  $('#pnb').hidden = !n; $('#pnb').textContent = n;
 }
 function show() {
   applyRole();
@@ -1836,6 +1879,7 @@ function show() {
   if (r === 'equipa') renderEquipa();
   if (r === 'gestores') renderGestores();
   if (r === 'gaps') renderGaps();
+  if (r === 'propostas') renderPropostas();
 }
 addEventListener('hashchange', show);
 
@@ -1847,9 +1891,159 @@ function rerender() {
   if (r === 'equipa') renderEquipa();
   if (r === 'gestores') renderGestores();
   if (r === 'gaps') renderGaps();
+  if (r === 'propostas') renderPropostas();
   if (r === 'horas') renderHoras();
   S.redrawPicker?.();
 }
+
+// ---------- propostas de instalação ----------
+const quemCurto = e => e ? String(e).split('@')[0].replace(/[._]/g, ' ').replace(/\b\w/g, c => c.toUpperCase()) : 'utilizador';
+const propNome = q => q.obra ? (S.obras.get(q.obra)?.nome || q.nome || 'Obra') : (q.nome || 'Obra');
+const propDatas = q => q.inicio ? obraDatas({ inicio: q.inicio, fim: q.fim || q.inicio }) : 'Data indefinida';
+const propOn = (q, dk) => q.inicio && dk >= q.inicio && dk <= (q.fim || q.inicio);
+function weekProps() {
+  const a = wkKey(), b = key(addD(S.week, 6));
+  return [...S.propostas.values()].filter(q => q.estado === 'Pendente' && q.inicio && q.inicio <= b && (q.fim || q.inicio) >= a).sort((x, y) => x.inicio.localeCompare(y.inicio));
+}
+const meuEmail = () => (window.__userEmail || '').toLowerCase();
+function propHeadHTML(q) {
+  const adm = S.isAdmin && S.dataWrite, meu = !adm && q.por && q.por === meuEmail();
+  return `<div class="ptag">${q.obra ? 'Proposta de novas datas' : 'Proposta de instalação'}</div>
+    <div style="font-weight:700">${esc(propNome(q))}</div>
+    <div class="meta">Proposta de ${esc(quemCurto(q.por))}${q.gap ? ' · GAP: ' + esc(q.gap) : ''}</div>
+    <div class="meta dt">${esc(propDatas(q))}</div>
+    ${q.pessoas ? `<div class="meta">${esc(q.pessoas)} ${/^\s*1\s*$/.test(q.pessoas) ? 'pessoa' : 'pessoas'}</div>` : ''}
+    ${q.notas ? `<div class="note">${esc(q.notas)}</div>` : ''}
+    ${adm ? `<div class="pact"><button class="btn sm ok" data-pa="aceitar" data-q="${esc(q.id)}">Aceitar</button><button class="btn sm" data-pa="recusar" data-q="${esc(q.id)}">Recusar</button></div>` : meu ? `<div class="pact"><button class="btn sm" data-pa="cancelar" data-q="${esc(q.id)}">Cancelar proposta</button></div>` : ''}`;
+}
+function openProposta(preObra) {
+  const obras = obraList().filter(o => o.estado !== 'Concluído');
+  const gs = gestorList();
+  openDlg(`<header><h2 id="dt">Propor instalação</h2><div class="sub">Os administradores aceitam ou recusam. Até lá, a proposta aparece no mapa a amarelo.</div></header>
+   <form class="body" id="pf">
+    <div class="fld"><label for="q-obra">Obra</label><select id="q-obra"><option value="">Obra nova</option>${obras.map(o => `<option value="${esc(o.id)}" ${o.id === preObra ? 'selected' : ''}>${esc(o.nome)} · novas datas</option>`).join('')}</select></div>
+    <div id="q-nova">
+     <div class="fld"><label for="q-nome">Nome da obra</label><input type="text" id="q-nome" placeholder="Ex.: Moradia Enf. Melo"></div>
+     <div class="row2"><div class="fld"><label for="q-gestor">Gestor</label><select id="q-gestor"><option value="">Sem gestor definido</option>${gs.map(g => `<option>${esc(g.nome)}</option>`).join('')}</select></div>
+     <div class="fld"><label for="q-gap">GAP</label><select id="q-gap"><option value="">Sem GAP</option>${GAPS.map(x => `<option>${esc(x)}</option>`).join('')}</select></div></div>
+     <div class="fld"><label for="q-cliente">Cliente</label><input type="text" id="q-cliente"></div>
+    </div>
+    <div class="row2"><div class="fld"><label for="q-ini">Início proposto</label><input type="date" id="q-ini" required></div>
+     <div class="fld"><label for="q-fim">Fim proposto</label><input type="date" id="q-fim"></div></div>
+    <div class="fld"><label for="q-pax">Nº de pessoas</label><input type="text" id="q-pax" placeholder="Ex.: 3"></div>
+    <div class="fld"><label for="q-notas">Notas para os administradores</label><textarea id="q-notas" rows="2"></textarea></div>
+    <p class="meta" id="q-err" hidden style="color:#a32d2d"></p>
+   </form>
+   <footer><span class="sp"></span><button class="btn" id="qx">Cancelar</button><button class="btn pri" id="qok">Enviar proposta</button></footer>`);
+  const sync = () => { $('#q-nova').hidden = !!$('#q-obra').value; };
+  $('#q-obra').addEventListener('change', sync); sync();
+  $('#q-ini').addEventListener('change', () => { if (!$('#q-fim').value || $('#q-fim').value < $('#q-ini').value) $('#q-fim').value = $('#q-ini').value; });
+  $('#qx').addEventListener('click', closeDlg);
+  const err = m => { $('#q-err').textContent = m; $('#q-err').hidden = false; };
+  const send = async () => {
+    const obra = $('#q-obra').value, nome = $('#q-nome').value.trim(), ini = $('#q-ini').value, fim = $('#q-fim').value || ini;
+    if (!obra && !nome) { err('Escreva o nome da obra.'); $('#q-nome').focus(); return; }
+    if (!ini) { err('Escolha a data de início.'); $('#q-ini').focus(); return; }
+    if (fim < ini) { err('O fim não pode ser antes do início.'); return; }
+    const g = $('#q-gestor').value;
+    const body = { estado: 'Pendente', por: meuEmail(), em: new Date().toISOString(), obra: obra || '', inicio: ini, fim,
+      pessoas: $('#q-pax').value.trim(), notas: $('#q-notas').value.trim(),
+      ...(obra ? { nome: S.obras.get(obra)?.nome || '' } : { nome, gestores: g ? [g] : [], gap: $('#q-gap').value, cliente: $('#q-cliente').value.trim() }) };
+    $('#qok').disabled = true;
+    try { await S.db.collection('propostas').doc().set(body); closeDlg(); toast('Proposta enviada aos administradores.'); }
+    catch (e) { $('#qok').disabled = false; fail(e); }
+  };
+  $('#qok').addEventListener('click', send);
+  $('#pf').addEventListener('submit', e => { e.preventDefault(); send(); });
+}
+function openAceitar(id) {
+  const q = S.propostas.get(id); if (!q || !S.isAdmin) return;
+  const ob = q.obra ? S.obras.get(q.obra) : null;
+  openDlg(`<header><h2 id="dt">Aceitar proposta</h2><div class="sub">${esc(propNome(q))} · proposta de ${esc(quemCurto(q.por))}</div></header>
+   <form class="body" id="af">
+    ${ob ? `<p class="meta" style="margin:0 0 10px">Datas atuais da obra: ${esc(obraDatas(ob))}</p>` : ''}
+    <div class="row2"><div class="fld"><label for="a-ini">Início</label><input type="date" id="a-ini" value="${esc(q.inicio || '')}" required></div>
+     <div class="fld"><label for="a-fim">Fim</label><input type="date" id="a-fim" value="${esc(q.fim || q.inicio || '')}"></div></div>
+    <div class="fld"><label for="a-est">Estado da obra</label><select id="a-est">${['Confirmado', 'Pendente'].map(x => `<option ${x === (ob?.estado === 'Pendente' ? 'Pendente' : 'Confirmado') ? 'selected' : ''}>${x}</option>`).join('')}</select><span class="meta">Pode aceitar a proposta e deixar a obra pendente.</span></div>
+    <div class="fld"><label for="a-pax">Nº de pessoas habitual</label><input type="text" id="a-pax" value="${esc(q.pessoas || ob?.pessoas || '')}"></div>
+    ${q.notas ? `<p class="meta">Nota: ${esc(q.notas)}</p>` : ''}
+   </form>
+   <footer><span class="sp"></span><button class="btn" id="ax2">Cancelar</button><button class="btn pri" id="aok">Aceitar e pôr no mapa</button></footer>`);
+  $('#a-ini').addEventListener('change', () => { if (!$('#a-fim').value || $('#a-fim').value < $('#a-ini').value) $('#a-fim').value = $('#a-ini').value; });
+  $('#ax2').addEventListener('click', closeDlg);
+  const ok = async () => {
+    const ini = $('#a-ini').value, fim = $('#a-fim').value || ini, est = $('#a-est').value, pax = $('#a-pax').value.trim();
+    if (!ini) { $('#a-ini').focus(); return; }
+    if (fim < ini) { toast('O fim não pode ser antes do início.'); return; }
+    $('#aok').disabled = true;
+    try {
+      let oid = q.obra;
+      if (ob) await S.db.collection('obras').doc(oid).update({ inicio: ini, fim, estado: est, pessoas: pax });
+      else {
+        const ref = S.db.collection('obras').doc(); oid = ref.id;
+        const gs = q.gestores || [];
+        await ref.set({ nome: q.nome || 'Obra', gestores: gs, gestor: gs.join(', '), gap: q.gap || '', cliente: q.cliente || '', inicio: ini, fim, estado: est, pessoas: pax, notas: q.notas || '' });
+      }
+      await S.db.collection('propostas').doc(id).update({ estado: 'Aceite', obra: oid, decididoPor: meuEmail(), decididoEm: new Date().toISOString(), finalInicio: ini, finalFim: fim, finalEstado: est });
+      closeDlg(); toast(`${propNome(q)} aceite e posta no mapa (${est.toLowerCase()}).`);
+    } catch (e) { $('#aok').disabled = false; fail(e); }
+  };
+  $('#aok').addEventListener('click', ok);
+  $('#af').addEventListener('submit', e => { e.preventDefault(); ok(); });
+}
+function openRecusar(id) {
+  const q = S.propostas.get(id); if (!q || !S.isAdmin) return;
+  openDlg(`<header><h2 id="dt">Recusar proposta</h2><div class="sub">${esc(propNome(q))} · ${esc(propDatas(q))}</div></header>
+   <form class="body" id="rf"><div class="fld"><label for="r-mot">Motivo (quem propôs vai ver)</label><textarea id="r-mot" rows="3" placeholder="Ex.: sem equipa nessa semana, propor a seguinte" autofocus></textarea></div></form>
+   <footer><span class="sp"></span><button class="btn" id="rx">Cancelar</button><button class="btn dng" id="rok">Recusar</button></footer>`);
+  $('#rx').addEventListener('click', closeDlg);
+  const ok = async () => {
+    $('#rok').disabled = true;
+    try { await S.db.collection('propostas').doc(id).update({ estado: 'Recusada', motivo: $('#r-mot').value.trim(), decididoPor: meuEmail(), decididoEm: new Date().toISOString() }); closeDlg(); toast('Proposta recusada.'); }
+    catch (e) { $('#rok').disabled = false; fail(e); }
+  };
+  $('#rok').addEventListener('click', ok);
+  $('#rf').addEventListener('submit', e => { e.preventDefault(); ok(); });
+}
+async function cancelarProposta(id) {
+  const q = S.propostas.get(id); if (!q) return;
+  try { await S.db.collection('propostas').doc(id).delete(); toast('Proposta cancelada.'); } catch (e) { fail(e); }
+}
+function propAction(e) {
+  const b = e.target.closest('[data-pa]'); if (!b) return false;
+  const id = b.dataset.q;
+  if (b.dataset.pa === 'aceitar') openAceitar(id);
+  else if (b.dataset.pa === 'recusar') openRecusar(id);
+  else if (b.dataset.pa === 'cancelar') cancelarProposta(id);
+  return true;
+}
+function renderPropostas() {
+  const all = [...S.propostas.values()];
+  const cnt = k => all.filter(q => q.estado === k).length;
+  const F = [['Pendente', 'Pendentes'], ['Aceite', 'Aceites'], ['Recusada', 'Recusadas'], ['', 'Todas']];
+  $('#pfil').innerHTML = F.map(([k, l]) => `<button type="button" data-pf="${k}" aria-pressed="${S.pfil === k}">${l} ${k ? cnt(k) : all.length}</button>`).join('');
+  const list = all.filter(q => !S.pfil || q.estado === S.pfil).sort((a, b) => S.pfil === 'Pendente' ? (a.inicio || '').localeCompare(b.inicio || '') : (b.decididoEm || b.em || '').localeCompare(a.decididoEm || a.em || ''));
+  const adm = S.isAdmin && S.dataWrite;
+  if (!list.length) { $('#plist').innerHTML = `<div class="empty"><h2>${S.pfil === 'Pendente' ? 'Sem propostas por decidir' : 'Sem propostas'}</h2><p>As propostas de instalação aparecem aqui.</p></div>`; return; }
+  $('#plist').innerHTML = `<div class="plst">${list.map(q => {
+    const cls = q.estado === 'Aceite' ? 'ok' : q.estado === 'Recusada' ? 'no' : 'pend';
+    const dec = q.estado === 'Aceite' ? `Aceite por ${esc(quemCurto(q.decididoPor))}${q.decididoEm ? ' em ' + esc(ddmm(new Date(q.decididoEm))) : ''}${(q.finalInicio && (q.finalInicio !== q.inicio || q.finalFim !== q.fim)) ? ` · datas mudadas para ${esc(propDatas({ inicio: q.finalInicio, fim: q.finalFim }))}` : ''}${q.finalEstado ? ` · obra ${esc(q.finalEstado.toLowerCase())}` : ''}`
+      : q.estado === 'Recusada' ? `Recusada por ${esc(quemCurto(q.decididoPor))}${q.decididoEm ? ' em ' + esc(ddmm(new Date(q.decididoEm))) : ''}${q.motivo ? ` · “${esc(q.motivo)}”` : ''}` : '';
+    const meu = q.por && q.por === meuEmail();
+    return `<div class="prow"><div class="pinfo"><div class="pn">${esc(propNome(q))} <span class="pill ${cls}">${esc(q.estado)}</span>${q.obra && q.estado === 'Pendente' ? ' <span class="meta" style="display:inline">· novas datas</span>' : ''}</div>
+      <div class="meta">${esc(propDatas(q))}${q.pessoas ? ' · ' + esc(q.pessoas) + ' pessoas' : ''}${q.gap ? ' · GAP ' + esc(q.gap) : ''}${(q.gestores || []).length ? ' · gestor ' + esc(q.gestores.join(', ')) : ''} · proposta de ${esc(quemCurto(q.por))}${q.em ? ', ' + esc(ddmm(new Date(q.em))) : ''}</div>
+      ${q.notas ? `<div class="meta">“${esc(q.notas)}”</div>` : ''}${dec ? `<div class="meta">${dec}</div>` : ''}</div>
+      <div class="pact">${q.estado === 'Pendente' ? (adm ? `<button class="btn" data-pa="recusar" data-q="${esc(q.id)}">Recusar</button><button class="btn ok" data-pa="aceitar" data-q="${esc(q.id)}">Aceitar</button>` : meu ? `<button class="btn" data-pa="cancelar" data-q="${esc(q.id)}">Cancelar</button>` : '') : ''}${q.inicio ? `<button class="btn" data-pgo="${esc(q.finalInicio || q.inicio)}">Ver no mapa</button>` : ''}</div></div>`;
+  }).join('')}</div>`;
+}
+$('#pfil').addEventListener('click', e => { const b = e.target.closest('[data-pf]'); if (b) { S.pfil = b.dataset.pf; renderPropostas(); } });
+$('#plist').addEventListener('click', e => {
+  if (propAction(e)) return;
+  const g = e.target.closest('[data-pgo]'); if (g) { goWeek(parse(g.dataset.pgo)); location.hash = '#semana'; }
+});
+$('#gridbox').addEventListener('click', e => { propAction(e); });
+$('#propor').addEventListener('click', () => openProposta());
+$('#pnew').addEventListener('click', () => openProposta());
 
 // ---------- confirmação da semana ----------
 function renderConf() {
@@ -1914,12 +2108,12 @@ show();
     return;
   }
   const db = await claude.use('db');
-  if (!db) { setStatus('Sem acesso aos dados.'); S.canWrite = false; $('#gridbox').innerHTML = '<div class="empty"><h2>Sem acesso aos dados</h2><p>Inicie sessão para ver e editar o mapa.</p></div>'; return; }
+  if (!db) { setStatus('Sem acesso aos dados.'); S.dataWrite = false; $('#gridbox').innerHTML = '<div class="empty"><h2>Sem acesso aos dados</h2><p>Inicie sessão para ver e editar o mapa.</p></div>'; return; }
   S.db = db;
   setStatus('');
   claude.use('downloads').then(d => { S.dl = d; applyRole(); });
   claude.use('user').then(async u => {
-    try { const w = await u?.can?.('data.write'); if (w === false) { S.canWrite = false; } } catch {}
+    try { const w = await u?.can?.('data.write'); if (w === false) { S.dataWrite = false; } } catch {}
     try { S.isAdmin = u?.canEdit ? !!(await u.canEdit()) : true; } catch { S.isAdmin = false; }
     u?.onAdmin?.(v => { S.isAdmin = !!v; show(); });
     show();
@@ -1938,6 +2132,10 @@ show();
     if (!sn.metadata.fromCache) S.gLoaded = true;
     rerender();
   }, () => { S.gLoaded = true; rerender(); });
+  db.collection('propostas').onSnapshot(sn => {
+    S.propostas = new Map(sn.docs.map(d => [d.id, { id: d.id, ...d.data() }]));
+    rerender();
+  }, () => {});
   db.collection('obras').onSnapshot(sn => {
     S.obras = new Map(sn.docs.map(d => [d.id, { id: d.id, ...d.data() }]));
     if (!sn.metadata.fromCache) S.oLoaded = true;
