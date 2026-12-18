@@ -282,7 +282,7 @@ textarea{padding:10px;min-height:80px;width:100%}
 .pinfo .meta{margin:2px 0 0}
 .prow .pact{margin:0;justify-content:flex-end}
 .pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;vertical-align:1px}
-.pill.pend{background:#faeeda;color:#633806}.pill.ok{background:#eaf3de;color:#27500a}.pill.no{background:#fcebeb;color:#791f1f}
+.pill.pend{background:#faeeda;color:#633806}.pill.ok{background:#eaf3de;color:#27500a}.pill.no{background:#fcebeb;color:#791f1f}.pill.cx{background:#efefef;color:#444}
 .meta.dt{font-weight:700;color:var(--ink)}
 .meta.nd{color:#9a6b00;font-weight:600}
 .g.off{background:light-dark(#d3dae1,#0c1418)}
@@ -1957,15 +1957,12 @@ function openProposta(preObra) {
     <p class="meta" id="q-err" hidden style="color:#a32d2d"></p>
    </form>
    <footer><span class="sp"></span><button class="btn" id="qx">Cancelar</button><button class="btn pri" id="qok">Enviar proposta</button></footer>`);
-  const fix = ['#f-nome', '#f-gap', '#f-cliente'];
   const sync = () => {
     const o = S.obras.get($('#q-obra').value);
     $('#f-nome').value = o ? o.nome : ''; $('#f-gap').value = o ? (o.gap || '') : ''; $('#f-cliente').value = o ? (o.cliente || '') : '';
     $('#f-ini').value = o ? (o.inicio || '') : ''; $('#f-fim').value = o ? (o.fim || '') : '';
     $('#f-pax').value = o ? (o.pessoas || '') : ''; $('#f-est').value = o?.estado === 'Pendente' ? 'Pendente' : 'Confirmado';
     $('#q-gbox').innerHTML = gbox(o ? og(o) : []);
-    for (const f of fix) $(f).disabled = !!o;
-    $('#q-gbox').querySelectorAll('input').forEach(x => x.disabled = !!o);
   };
   $('#q-obra').addEventListener('change', sync); sync();
   $('#q-gbox').addEventListener('change', e => {
@@ -1977,13 +1974,13 @@ function openProposta(preObra) {
   const err = m => { $('#q-err').textContent = m; $('#q-err').hidden = false; };
   const send = async () => {
     const obra = $('#q-obra').value, nome = $('#f-nome').value.trim(), ini = $('#f-ini').value, fim = $('#f-fim').value || ini;
-    if (!obra && !nome) { err('Escreva o nome da obra.'); $('#f-nome').focus(); return; }
+    if (!nome) { err('Escreva o nome da obra.'); $('#f-nome').focus(); return; }
     if (!ini) { err('Escolha a data de início.'); $('#f-ini').focus(); return; }
     if (fim < ini) { err('O fim não pode ser antes do início.'); return; }
     const gs = [...dlg.querySelectorAll('[data-gs]:checked')].map(x => x.dataset.gs);
     const body = { estado: 'Pendente', por: meuEmail(), em: new Date().toISOString(), obra: obra || '', nome, inicio: ini, fim,
       pessoas: $('#f-pax').value.trim(), notas: $('#f-notas').value.trim(), estadoProposto: $('#f-est').value,
-      ...(obra ? {} : { gestores: gs, gap: $('#f-gap').value, cliente: $('#f-cliente').value.trim() }) };
+      gestores: gs, gap: $('#f-gap').value, cliente: $('#f-cliente').value.trim() };
     $('#qok').disabled = true;
     try { await S.db.collection('propostas').doc().set(body); closeDlg(); toast('Proposta enviada aos administradores.'); }
     catch (e) { $('#qok').disabled = false; fail(e); }
@@ -1996,7 +1993,19 @@ function openAceitar(id) {
   const ob = q.obra ? S.obras.get(q.obra) : null;
   openDlg(`<header><h2 id="dt">Aceitar proposta</h2><div class="sub">${esc(propNome(q))} · proposta de ${esc(quemCurto(q.por))}</div></header>
    <form class="body" id="af">
-    ${ob ? `<p class="meta" style="margin:0 0 10px">Datas atuais da obra: ${esc(obraDatas(ob))}</p>` : ''}
+    ${ob ? `<p class="meta" style="margin:0 0 10px">Datas atuais da obra: ${esc(obraDatas(ob))}</p>${(() => {
+      const ch = [];
+      if (q.nome && q.nome !== ob.nome) ch.push(`Nome: ${esc(ob.nome)} → <b>${esc(q.nome)}</b>`);
+      if ('gestores' in q && (q.gestores || []).join(', ') !== og(ob).join(', ')) ch.push(`Gestor: ${esc(og(ob).join(', ') || 'sem gestor')} → <b>${esc((q.gestores || []).join(', ') || 'sem gestor')}</b>`);
+      if ('gap' in q && (q.gap || '') !== (ob.gap || '')) ch.push(`GAP: ${esc(ob.gap || 'sem GAP')} → <b>${esc(q.gap || 'sem GAP')}</b>`);
+      if ('cliente' in q && (q.cliente || '') !== (ob.cliente || '')) ch.push(`Cliente: ${esc(ob.cliente || '—')} → <b>${esc(q.cliente || '—')}</b>`);
+      return ch.length ? `<p class="meta" style="margin:0 0 10px">Também muda: ${ch.join(' · ')}</p>` : '';
+    })()}${(() => {
+      const sep = ob.inicio && (q.inicio > (ob.fim || ob.inicio) || (q.fim || q.inicio) < ob.inicio);
+      return `<div class="fld"><label>Como aceitar</label>
+        <label class="ck"><input type="radio" name="a-modo" value="fase" ${sep ? 'checked' : ''}> Nova fase: criar outra obra com estes dados (a obra atual fica como está)</label>
+        <label class="ck"><input type="radio" name="a-modo" value="mesma" ${sep ? '' : 'checked'}> Atualizar a obra atual (as datas antigas são substituídas)</label></div>`;
+    })()}` : ''}
     <div class="row2"><div class="fld"><label for="a-ini">Início</label><input type="date" id="a-ini" value="${esc(q.inicio || '')}" required></div>
      <div class="fld"><label for="a-fim">Fim</label><input type="date" id="a-fim" value="${esc(q.fim || q.inicio || '')}"></div></div>
     <div class="fld"><label for="a-est">Estado da obra</label><select id="a-est">${['Confirmado', 'Pendente'].map(x => `<option ${x === (q.estadoProposto || (ob?.estado === 'Pendente' ? 'Pendente' : 'Confirmado')) ? 'selected' : ''}>${x}</option>`).join('')}</select><span class="meta">Pode aceitar a proposta e deixar a obra pendente.</span></div>
@@ -2013,11 +2022,18 @@ function openAceitar(id) {
     $('#aok').disabled = true;
     try {
       let oid = q.obra;
-      if (ob) await S.db.collection('obras').doc(oid).update({ inicio: ini, fim, estado: est, pessoas: pax });
+      const fase = ob && dlg.querySelector('[name=a-modo]:checked')?.value === 'fase';
+      if (ob && !fase) {
+        const upd = { inicio: ini, fim, estado: est, pessoas: pax };
+        // propostas antigas não traziam estes campos; as novas trazem tudo o que o utilizador reviu
+        if ('gestores' in q) Object.assign(upd, { gestores: q.gestores || [], gestor: (q.gestores || []).join(', '), gap: q.gap || '', cliente: q.cliente || '' });
+        if (q.nome) upd.nome = q.nome;
+        await S.db.collection('obras').doc(oid).update(upd);
+      }
       else {
         const ref = S.db.collection('obras').doc(); oid = ref.id;
-        const gs = q.gestores || [];
-        await ref.set({ nome: q.nome || 'Obra', gestores: gs, gestor: gs.join(', '), gap: q.gap || '', cliente: q.cliente || '', inicio: ini, fim, estado: est, pessoas: pax, notas: q.notas || '' });
+        const gs = 'gestores' in q ? (q.gestores || []) : og(ob || {});
+        await ref.set({ nome: q.nome || ob?.nome || 'Obra', gestores: gs, gestor: gs.join(', '), gap: q.gap || '', cliente: q.cliente || '', inicio: ini, fim, estado: est, pessoas: pax, notas: q.notas || '' });
       }
       await S.db.collection('propostas').doc(id).update({ estado: 'Aceite', obra: oid, decididoPor: meuEmail(), decididoEm: new Date().toISOString(), finalInicio: ini, finalFim: fim, finalEstado: est });
       closeDlg(); toast(`${propNome(q)} aceite e posta no mapa (${est.toLowerCase()}).`);
@@ -2040,9 +2056,21 @@ function openRecusar(id) {
   $('#rok').addEventListener('click', ok);
   $('#rf').addEventListener('submit', e => { e.preventDefault(); ok(); });
 }
-async function cancelarProposta(id) {
-  const q = S.propostas.get(id); if (!q) return;
-  try { await S.db.collection('propostas').doc(id).delete(); toast('Proposta cancelada.'); } catch (e) { fail(e); }
+function cancelarProposta(id) {
+  const q = S.propostas.get(id); if (!q || q.estado !== 'Pendente') return;
+  openDlg(`<header><h2 id="dt">Cancelar proposta</h2><div class="sub">${esc(propNome(q))} · ${esc(propDatas(q))}</div></header>
+   <form class="body" id="cf"><div class="fld"><label for="c-mot">Porque é cancelada?</label><textarea id="c-mot" rows="3" placeholder="Ex.: cliente adiou a obra para março" autofocus></textarea></div>
+   <p class="meta" id="c-err" hidden style="color:#a32d2d">Escreva o motivo do cancelamento.</p></form>
+   <footer><span class="sp"></span><button class="btn" id="cx">Voltar</button><button class="btn dng" id="cok">Cancelar proposta</button></footer>`);
+  $('#cx').addEventListener('click', closeDlg);
+  const ok = async () => {
+    const m = $('#c-mot').value.trim(); if (!m) { $('#c-err').hidden = false; $('#c-mot').focus(); return; }
+    $('#cok').disabled = true;
+    try { await S.db.collection('propostas').doc(id).update({ estado: 'Cancelada', motivo: m, canceladoEm: new Date().toISOString() }); closeDlg(); toast('Proposta cancelada.'); }
+    catch (e) { $('#cok').disabled = false; fail(e); }
+  };
+  $('#cok').addEventListener('click', ok);
+  $('#cf').addEventListener('submit', e => { e.preventDefault(); ok(); });
 }
 function propAction(e) {
   const b = e.target.closest('[data-pa]'); if (!b) return false;
@@ -2055,15 +2083,15 @@ function propAction(e) {
 function renderPropostas() {
   const all = [...S.propostas.values()];
   const cnt = k => all.filter(q => q.estado === k).length;
-  const F = [['Pendente', 'Pendentes'], ['Aceite', 'Aceites'], ['Recusada', 'Recusadas'], ['', 'Todas']];
+  const F = [['Pendente', 'Pendentes'], ['Aceite', 'Aceites'], ['Recusada', 'Recusadas'], ['Cancelada', 'Canceladas'], ['', 'Todas']];
   $('#pfil').innerHTML = F.map(([k, l]) => `<button type="button" data-pf="${k}" aria-pressed="${S.pfil === k}">${l} ${k ? cnt(k) : all.length}</button>`).join('');
   const list = all.filter(q => !S.pfil || q.estado === S.pfil).sort((a, b) => S.pfil === 'Pendente' ? (a.inicio || '').localeCompare(b.inicio || '') : (b.decididoEm || b.em || '').localeCompare(a.decididoEm || a.em || ''));
   const adm = S.isAdmin && S.dataWrite;
   if (!list.length) { $('#plist').innerHTML = `<div class="empty"><h2>${S.pfil === 'Pendente' ? 'Sem propostas por decidir' : 'Sem propostas'}</h2><p>As propostas de instalação aparecem aqui.</p></div>`; return; }
   $('#plist').innerHTML = `<div class="plst">${list.map(q => {
-    const cls = q.estado === 'Aceite' ? 'ok' : q.estado === 'Recusada' ? 'no' : 'pend';
+    const cls = q.estado === 'Aceite' ? 'ok' : q.estado === 'Recusada' ? 'no' : q.estado === 'Cancelada' ? 'cx' : 'pend';
     const dec = q.estado === 'Aceite' ? `Aceite por ${esc(quemCurto(q.decididoPor))}${q.decididoEm ? ' em ' + esc(ddmm(new Date(q.decididoEm))) : ''}${(q.finalInicio && (q.finalInicio !== q.inicio || q.finalFim !== q.fim)) ? ` · datas mudadas para ${esc(propDatas({ inicio: q.finalInicio, fim: q.finalFim }))}` : ''}${q.finalEstado ? ` · obra ${esc(q.finalEstado.toLowerCase())}` : ''}`
-      : q.estado === 'Recusada' ? `Recusada por ${esc(quemCurto(q.decididoPor))}${q.decididoEm ? ' em ' + esc(ddmm(new Date(q.decididoEm))) : ''}${q.motivo ? ` · “${esc(q.motivo)}”` : ''}` : '';
+      : q.estado === 'Cancelada' ? `Cancelada por ${esc(quemCurto(q.por))}${q.canceladoEm ? ' em ' + esc(ddmm(new Date(q.canceladoEm))) : ''}${q.motivo ? ` · “${esc(q.motivo)}”` : ''}` : q.estado === 'Recusada' ? `Recusada por ${esc(quemCurto(q.decididoPor))}${q.decididoEm ? ' em ' + esc(ddmm(new Date(q.decididoEm))) : ''}${q.motivo ? ` · “${esc(q.motivo)}”` : ''}` : '';
     const meu = q.por && q.por === meuEmail();
     return `<div class="prow"><div class="pinfo"><div class="pn">${esc(propNome(q))} <span class="pill ${cls}">${esc(q.estado)}</span>${q.obra && q.estado === 'Pendente' ? ' <span class="meta" style="display:inline">· novas datas</span>' : ''}</div>
       <div class="meta">${esc(propDatas(q))}${q.pessoas ? ' · ' + esc(q.pessoas) + ' pessoas' : ''}${q.gap ? ' · GAP ' + esc(q.gap) : ''}${(q.gestores || []).length ? ' · gestor ' + esc(q.gestores.join(', ')) : ''} · proposta de ${esc(quemCurto(q.por))}${q.em ? ', ' + esc(ddmm(new Date(q.em))) : ''}</div>
