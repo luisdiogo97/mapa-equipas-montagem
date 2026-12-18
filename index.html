@@ -90,6 +90,19 @@ h1,h2{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.0
     }, () => adminKnown());
   }
   window.__acessos = { super: SUPER, list: () => admins.slice(), save: arr => fs.collection('config').doc('acesso').set({ admins: arr }) };
+  // contas: criar sem terminar a sessão de quem está a criar (usa uma 2.ª ligação ao Firebase)
+  window.__contas = {
+    criar: async em => {
+      const sec = (firebase.apps || []).find(a => a.name === 'contas') || firebase.initializeApp(cfg, 'contas');
+      const pw = Array.from(crypto.getRandomValues(new Uint8Array(18)), b => b.toString(36)).join('') + 'A1!';
+      let nova = true;
+      try { await sec.auth().createUserWithEmailAndPassword(em, pw); await sec.auth().signOut(); }
+      catch (x) { if (x && x.code === 'auth/email-already-in-use') nova = false; else throw x; }
+      await auth.sendPasswordResetEmail(em);
+      return nova;
+    },
+    email: em => auth.sendPasswordResetEmail(em),
+  };
   window.claude = {
     use: async n => {
       if (n === 'db') { await authed; return db; }
@@ -138,6 +151,7 @@ h1,h2{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.0
       if (!u) { setTimeout(() => document.getElementById('le').focus(), 50); return; }
       b.textContent = 'Sair · ' + (u.email || '');
       email = (u.email || '').toLowerCase(); window.__userEmail = email; watchAdmins();
+      fs.collection('utilizadores').doc(email).set({ email, ultimoAcesso: new Date().toISOString() }, { merge: true }).catch(() => {});
       ready();
       try {
         const sn = await fs.collection('pessoas').limit(1).get();
@@ -181,7 +195,7 @@ nav a[aria-current=page]{color:var(--ink);border-color:var(--red)}
 </style>
 <header>
  <div class="top"><h1>Mapa de equipas</h1><span id="status">A ligar…</span><div class="logo" role="img" aria-label="Movecho"></div></div>
- <nav id="nav"><a href="#semana">Semana</a><a href="#propostas">Propostas<span class="nb" id="pnb" hidden></span></a><a href="#horas">Horas</a><a href="#obras">Obras</a><a href="#equipa">Equipa</a><a href="#gestores">Gestores</a><a href="#gaps">GAP</a></nav>
+ <nav id="nav"><a href="#semana">Semana</a><a href="#propostas">Propostas<span class="nb" id="pnb" hidden></span></a><a href="#horas">Horas</a><a href="#obras">Obras</a><a href="#equipa">Equipa</a><a href="#gestores">Gestores</a><a href="#gaps">GAP</a><a href="#utilizadores">Utilizadores</a></nav>
 </header>
 
 <style>
@@ -437,6 +451,13 @@ td.grp{background:var(--panel);font-size:12px}
  <div id="plist"></div>
 </section>
 
+<section id="v-utilizadores" hidden>
+ <div class="bar"><input type="text" id="usearch" placeholder="Procurar utilizador" aria-label="Procurar utilizador"><span class="sp"></span>
+  <form id="unf" class="bar" style="margin:0"><input type="email" id="unem" placeholder="email@movecho.pt" aria-label="Email do novo utilizador" style="min-width:240px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:6px;font-size:15px"><button class="btn pri" type="submit">+ Utilizador</button></form></div>
+ <p class="meta">Ao acrescentar, é criada a conta e a pessoa recebe um email para definir a palavra-passe. Administradores planeiam o mapa, aceitam propostas e gerem a equipa; utilizadores consultam e fazem propostas.</p>
+ <div id="utab"></div>
+</section>
+
 <section id="v-gaps" hidden>
  <div class="bar">
   <input type="text" id="psearch" placeholder="Procurar GAP" aria-label="Procurar GAP">
@@ -572,7 +593,7 @@ const S = {
   pLoaded: false, oLoaded: false,
   hp: ls.get('hp', 'mes'), hm: 'obra', hobra: '', hval: null,
   gestores: new Map(), gLoaded: false, gsel: null, ausencias: new Map(), isAdmin: false,
-  ofil: '', efil: '', propostas: new Map(), pfil: 'Pendente', lastH: ls.get('lastH', 8), vista: ls.get('vista', 'semana'), dia: null,
+  ofil: '', efil: '', propostas: new Map(), utils: new Map(), pfil: 'Pendente', lastH: ls.get('lastH', 8), vista: ls.get('vista', 'semana'), dia: null,
 };
 {
   const saved = ls.get('week', null);
@@ -1408,7 +1429,6 @@ $('#acs')?.addEventListener('click', async e => {
   try { await A.save(A.list().filter(x => x !== b.dataset.rm)); toast(`${b.dataset.rm} deixa de ser administrador.`); } catch (x) { fail(x); }
 });
 function renderEquipa() {
-  renderAcessos();
   const emps = [...new Set(pessoaList().map(x => x.empresa).filter(Boolean))];
   const sel = $('#efil');
   const want = `<option value="">Todas as empresas</option>${emps.map(x => `<option ${x === S.efil ? 'selected' : ''}>${esc(x)}</option>`).join('')}`;
@@ -1856,12 +1876,13 @@ document.addEventListener('keydown', e => {
   if (e.key === 'ArrowRight' && e.altKey) goWeek(addD(S.week, 7));
 });
 
-const VIEWS = ['semana', 'horas', 'obras', 'equipa', 'gestores', 'gaps', 'propostas'];
+const VIEWS = ['semana', 'horas', 'obras', 'equipa', 'gestores', 'gaps', 'propostas', 'utilizadores'];
 const ADMIN_VIEWS = ['equipa'];
 const route = () => { const h = location.hash.slice(1); return VIEWS.includes(h) && (S.isAdmin || !ADMIN_VIEWS.includes(h)) ? h : 'semana'; };
 function applyRole() {
   const a = S.isAdmin;
   document.querySelector('#nav a[href="#equipa"]').style.display = a ? '' : 'none';
+  document.querySelector('#nav a[href="#utilizadores"]').style.display = a && window.__contas ? '' : 'none';
   $('#xh').hidden = !a || !S.dl;
   const pode = !!S.db && S.dataWrite && !a;
   $('#propor').hidden = !pode; $('#pnew').hidden = !pode;
@@ -1880,6 +1901,7 @@ function show() {
   if (r === 'gestores') renderGestores();
   if (r === 'gaps') renderGaps();
   if (r === 'propostas') renderPropostas();
+  if (r === 'utilizadores') renderUtil();
 }
 addEventListener('hashchange', show);
 
@@ -1892,6 +1914,7 @@ function rerender() {
   if (r === 'gestores') renderGestores();
   if (r === 'gaps') renderGaps();
   if (r === 'propostas') renderPropostas();
+  if (r === 'utilizadores') renderUtil();
   if (r === 'horas') renderHoras();
   S.redrawPicker?.();
 }
@@ -1918,43 +1941,55 @@ function propHeadHTML(q) {
 }
 function openProposta(preObra) {
   const obras = obraList().filter(o => o.estado !== 'Concluído');
-  const gs = gestorList();
+  const gbox = sel => `<label class="ck"><input type="checkbox" data-gnone ${!sel.length ? 'checked' : ''}> <span style="color:var(--mute)">Sem gestor definido</span></label>${gestorNames(sel).map(n => `<label class="ck"><input type="checkbox" data-gs="${esc(n)}" ${sel.includes(n) ? 'checked' : ''}> ${esc(n)}</label>`).join('')}`;
   openDlg(`<header><h2 id="dt">Propor instalação</h2><div class="sub">Os administradores aceitam ou recusam. Até lá, a proposta aparece no mapa a amarelo.</div></header>
-   <form class="body" id="pf">
-    <div class="fld"><label for="q-obra">Obra</label><select id="q-obra"><option value="">Obra nova</option>${obras.map(o => `<option value="${esc(o.id)}" ${o.id === preObra ? 'selected' : ''}>${esc(o.nome)} · novas datas</option>`).join('')}</select></div>
-    <div id="q-nova">
-     <div class="fld"><label for="q-nome">Nome da obra</label><input type="text" id="q-nome" placeholder="Ex.: Moradia Enf. Melo"></div>
-     <div class="row2"><div class="fld"><label for="q-gestor">Gestor</label><select id="q-gestor"><option value="">Sem gestor definido</option>${gs.map(g => `<option>${esc(g.nome)}</option>`).join('')}</select></div>
-     <div class="fld"><label for="q-gap">GAP</label><select id="q-gap"><option value="">Sem GAP</option>${GAPS.map(x => `<option>${esc(x)}</option>`).join('')}</select></div></div>
-     <div class="fld"><label for="q-cliente">Cliente</label><input type="text" id="q-cliente"></div>
-    </div>
-    <div class="row2"><div class="fld"><label for="q-ini">Início proposto</label><input type="date" id="q-ini" required></div>
-     <div class="fld"><label for="q-fim">Fim proposto</label><input type="date" id="q-fim"></div></div>
-    <div class="fld"><label for="q-pax">Nº de pessoas</label><input type="text" id="q-pax" placeholder="Ex.: 3"></div>
-    <div class="fld"><label for="q-notas">Notas para os administradores</label><textarea id="q-notas" rows="2"></textarea></div>
+   <form class="body" id="qf">
+    <div class="fld"><label for="q-obra">Proposta para</label><select id="q-obra"><option value="">Obra nova</option>${obras.map(o => `<option value="${esc(o.id)}" ${o.id === preObra ? 'selected' : ''}>${esc(o.nome)} · novas datas</option>`).join('')}</select></div>
+    <div class="fld"><label for="f-nome">Obra</label><input type="text" id="f-nome" placeholder="Ex.: Moradia Enf. Melo"></div>
+    <div class="fld"><label>Gestores</label><div class="gbox" id="q-gbox">${gbox([])}</div></div>
+    <div class="fld"><label for="f-gap">GAP (apoio à produção)</label><select id="f-gap"><option value="">Sem GAP</option>${GAPS.map(x => `<option>${esc(x)}</option>`).join('')}</select></div>
+    <div class="fld"><label for="f-cliente">Cliente</label><input type="text" id="f-cliente"></div>
+    <div class="row2"><div class="fld"><label for="f-ini">Início</label><input type="date" id="f-ini" required></div>
+    <div class="fld"><label for="f-fim">Fim</label><input type="date" id="f-fim"></div></div>
+    <div class="fld"><label for="f-pax">Nº de pessoas habitual</label><input type="text" id="f-pax" placeholder="Ex.: 6, 2 a 3, A definir"></div>
+    <div class="fld"><label for="f-est">Estado</label><select id="f-est">${['Confirmado', 'Pendente'].map(x => `<option>${x}</option>`).join('')}</select></div>
+    <div class="fld"><label for="f-notas">Notas</label><textarea id="f-notas" placeholder="Ex.: cliente só tem a casa livre nestes dias"></textarea></div>
     <p class="meta" id="q-err" hidden style="color:#a32d2d"></p>
    </form>
    <footer><span class="sp"></span><button class="btn" id="qx">Cancelar</button><button class="btn pri" id="qok">Enviar proposta</button></footer>`);
-  const sync = () => { $('#q-nova').hidden = !!$('#q-obra').value; };
+  const fix = ['#f-nome', '#f-gap', '#f-cliente'];
+  const sync = () => {
+    const o = S.obras.get($('#q-obra').value);
+    $('#f-nome').value = o ? o.nome : ''; $('#f-gap').value = o ? (o.gap || '') : ''; $('#f-cliente').value = o ? (o.cliente || '') : '';
+    $('#f-ini').value = o ? (o.inicio || '') : ''; $('#f-fim').value = o ? (o.fim || '') : '';
+    $('#f-pax').value = o ? (o.pessoas || '') : ''; $('#f-est').value = o?.estado === 'Pendente' ? 'Pendente' : 'Confirmado';
+    $('#q-gbox').innerHTML = gbox(o ? og(o) : []);
+    for (const f of fix) $(f).disabled = !!o;
+    $('#q-gbox').querySelectorAll('input').forEach(x => x.disabled = !!o);
+  };
   $('#q-obra').addEventListener('change', sync); sync();
-  $('#q-ini').addEventListener('change', () => { if (!$('#q-fim').value || $('#q-fim').value < $('#q-ini').value) $('#q-fim').value = $('#q-ini').value; });
+  $('#q-gbox').addEventListener('change', e => {
+    if (e.target.matches('[data-gnone]') && e.target.checked) dlg.querySelectorAll('[data-gs]').forEach(x => x.checked = false);
+    else if (e.target.matches('[data-gs]') && e.target.checked) { const n = dlg.querySelector('[data-gnone]'); if (n) n.checked = false; }
+  });
+  $('#f-ini').addEventListener('change', () => { if (!$('#f-fim').value || $('#f-fim').value < $('#f-ini').value) $('#f-fim').value = $('#f-ini').value; });
   $('#qx').addEventListener('click', closeDlg);
   const err = m => { $('#q-err').textContent = m; $('#q-err').hidden = false; };
   const send = async () => {
-    const obra = $('#q-obra').value, nome = $('#q-nome').value.trim(), ini = $('#q-ini').value, fim = $('#q-fim').value || ini;
-    if (!obra && !nome) { err('Escreva o nome da obra.'); $('#q-nome').focus(); return; }
-    if (!ini) { err('Escolha a data de início.'); $('#q-ini').focus(); return; }
+    const obra = $('#q-obra').value, nome = $('#f-nome').value.trim(), ini = $('#f-ini').value, fim = $('#f-fim').value || ini;
+    if (!obra && !nome) { err('Escreva o nome da obra.'); $('#f-nome').focus(); return; }
+    if (!ini) { err('Escolha a data de início.'); $('#f-ini').focus(); return; }
     if (fim < ini) { err('O fim não pode ser antes do início.'); return; }
-    const g = $('#q-gestor').value;
-    const body = { estado: 'Pendente', por: meuEmail(), em: new Date().toISOString(), obra: obra || '', inicio: ini, fim,
-      pessoas: $('#q-pax').value.trim(), notas: $('#q-notas').value.trim(),
-      ...(obra ? { nome: S.obras.get(obra)?.nome || '' } : { nome, gestores: g ? [g] : [], gap: $('#q-gap').value, cliente: $('#q-cliente').value.trim() }) };
+    const gs = [...dlg.querySelectorAll('[data-gs]:checked')].map(x => x.dataset.gs);
+    const body = { estado: 'Pendente', por: meuEmail(), em: new Date().toISOString(), obra: obra || '', nome, inicio: ini, fim,
+      pessoas: $('#f-pax').value.trim(), notas: $('#f-notas').value.trim(), estadoProposto: $('#f-est').value,
+      ...(obra ? {} : { gestores: gs, gap: $('#f-gap').value, cliente: $('#f-cliente').value.trim() }) };
     $('#qok').disabled = true;
     try { await S.db.collection('propostas').doc().set(body); closeDlg(); toast('Proposta enviada aos administradores.'); }
     catch (e) { $('#qok').disabled = false; fail(e); }
   };
   $('#qok').addEventListener('click', send);
-  $('#pf').addEventListener('submit', e => { e.preventDefault(); send(); });
+  $('#qf').addEventListener('submit', e => { e.preventDefault(); send(); });
 }
 function openAceitar(id) {
   const q = S.propostas.get(id); if (!q || !S.isAdmin) return;
@@ -1964,7 +1999,7 @@ function openAceitar(id) {
     ${ob ? `<p class="meta" style="margin:0 0 10px">Datas atuais da obra: ${esc(obraDatas(ob))}</p>` : ''}
     <div class="row2"><div class="fld"><label for="a-ini">Início</label><input type="date" id="a-ini" value="${esc(q.inicio || '')}" required></div>
      <div class="fld"><label for="a-fim">Fim</label><input type="date" id="a-fim" value="${esc(q.fim || q.inicio || '')}"></div></div>
-    <div class="fld"><label for="a-est">Estado da obra</label><select id="a-est">${['Confirmado', 'Pendente'].map(x => `<option ${x === (ob?.estado === 'Pendente' ? 'Pendente' : 'Confirmado') ? 'selected' : ''}>${x}</option>`).join('')}</select><span class="meta">Pode aceitar a proposta e deixar a obra pendente.</span></div>
+    <div class="fld"><label for="a-est">Estado da obra</label><select id="a-est">${['Confirmado', 'Pendente'].map(x => `<option ${x === (q.estadoProposto || (ob?.estado === 'Pendente' ? 'Pendente' : 'Confirmado')) ? 'selected' : ''}>${x}</option>`).join('')}</select><span class="meta">Pode aceitar a proposta e deixar a obra pendente.</span></div>
     <div class="fld"><label for="a-pax">Nº de pessoas habitual</label><input type="text" id="a-pax" value="${esc(q.pessoas || ob?.pessoas || '')}"></div>
     ${q.notas ? `<p class="meta">Nota: ${esc(q.notas)}</p>` : ''}
    </form>
@@ -2044,6 +2079,62 @@ $('#plist').addEventListener('click', e => {
 $('#gridbox').addEventListener('click', e => { propAction(e); });
 $('#propor').addEventListener('click', () => openProposta());
 $('#pnew').addEventListener('click', () => openProposta());
+
+// ---------- utilizadores ----------
+function renderUtil() {
+  const A = window.__acessos, C = window.__contas; if (!A || !C || !S.isAdmin) { $('#utab').innerHTML = ''; return; }
+  const admins = new Set([A.super, ...A.list()]);
+  const emails = new Set([...S.utils.keys(), ...admins]);
+  const q = $('#usearch').value.trim().toLowerCase();
+  const list = [...emails].filter(e => !q || e.includes(q) || (S.utils.get(e)?.nome || '').toLowerCase().includes(q))
+    .sort((a, b) => (admins.has(b) - admins.has(a)) || a.localeCompare(b));
+  const nA = [...emails].filter(e => admins.has(e)).length;
+  const fmt = iso => { if (!iso) return 'Ainda não entrou'; const d = new Date(iso); return `${ddmm(d)}/${d.getFullYear()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+  $('#utab').innerHTML = `<p class="meta" style="margin:0 0 8px">${emails.size} utilizadores · ${nA} administradores · ${emails.size - nA} só consulta e propostas</p>
+   <table class="stack"><thead><tr><th>Utilizador</th><th>Tipo</th><th>Último acesso</th><th></th></tr></thead><tbody>${list.map(e => {
+    const u = S.utils.get(e) || {}, sup = e === A.super, adm = admins.has(e), eu = e === (window.__userEmail || '');
+    return `<tr><td><b>${esc(quemCurto(e))}</b><div class="meta" style="margin:0">${esc(e)}${eu ? ' · você' : ''}</div></td>
+     <td>${sup ? '<span class="pill ok">Administrador principal</span>' : `<select data-urole="${esc(e)}" aria-label="Tipo de ${esc(e)}"><option value="u" ${adm ? '' : 'selected'}>Utilizador</option><option value="a" ${adm ? 'selected' : ''}>Administrador</option></select>`}</td>
+     <td>${esc(fmt(u.ultimoAcesso))}</td>
+     <td style="text-align:right;white-space:nowrap"><button class="btn sm" data-umail="${esc(e)}">Enviar email de palavra-passe</button>${sup || eu ? '' : ` <button class="btn sm" data-urm="${esc(e)}">Retirar</button>`}</td></tr>`;
+  }).join('')}</tbody></table>`;
+}
+$('#usearch').addEventListener('input', renderUtil);
+$('#unf').addEventListener('submit', async e => {
+  e.preventDefault(); const C = window.__contas; const em = $('#unem').value.trim().toLowerCase(); if (!em || !C) return;
+  if (S.utils.has(em)) { toast('Esse utilizador já existe.'); return; }
+  const b = $('#unf button'); b.disabled = true;
+  try {
+    const nova = await C.criar(em);
+    await S.db.collection('utilizadores').doc(em).set({ email: em, criadoPor: window.__userEmail || '', criadoEm: new Date().toISOString() });
+    $('#unem').value = '';
+    toast(nova ? `Conta criada. ${em} vai receber um email para definir a palavra-passe.` : `${em} já tinha conta; foi-lhe enviado um email para definir a palavra-passe.`);
+  } catch (x) {
+    const c = x?.code || '';
+    toast(c === 'auth/invalid-email' ? 'Esse email não é válido.' : c === 'auth/operation-not-allowed' ? 'No Firebase, ative a entrada com email e palavra-passe.' : 'Não foi possível criar a conta. Tente de novo.');
+  } finally { b.disabled = false; }
+});
+$('#utab').addEventListener('change', async e => {
+  const s = e.target.closest('[data-urole]'); if (!s) return; const A = window.__acessos, em = s.dataset.urole;
+  const list = A.list().filter(x => x !== em); if (s.value === 'a') list.push(em);
+  try { await A.save(list); toast(s.value === 'a' ? `${quemCurto(em)} passa a ser administrador.` : `${quemCurto(em)} passa a utilizador (só consulta e propostas).`); }
+  catch (x) { fail(x); renderUtil(); }
+});
+$('#utab').addEventListener('click', async e => {
+  const m = e.target.closest('[data-umail]');
+  if (m) { try { await window.__contas.email(m.dataset.umail); toast(`Email enviado para ${m.dataset.umail}.`); } catch { toast('Não foi possível enviar o email.'); } return; }
+  const r = e.target.closest('[data-urm]'); if (!r) return; const em = r.dataset.urm, A = window.__acessos;
+  const row = r.closest('td'); row.innerHTML = `<span class="meta" style="display:inline;margin-right:6px">Retirar ${esc(quemCurto(em))}?</span><button class="btn sm" data-uno>Não</button> <button class="btn sm dng" data-uyes="${esc(em)}">Retirar</button>`;
+});
+$('#utab').addEventListener('click', async e => {
+  if (e.target.closest('[data-uno]')) { renderUtil(); return; }
+  const y = e.target.closest('[data-uyes]'); if (!y) return; const em = y.dataset.uyes, A = window.__acessos;
+  try {
+    if (A.list().includes(em)) await A.save(A.list().filter(x => x !== em));
+    await S.db.collection('utilizadores').doc(em).delete();
+    toast(`${quemCurto(em)} retirado da lista. Para apagar a conta de vez, use o Firebase (Authentication).`);
+  } catch (x) { fail(x); }
+});
 
 // ---------- confirmação da semana ----------
 function renderConf() {
@@ -2132,6 +2223,10 @@ show();
     if (!sn.metadata.fromCache) S.gLoaded = true;
     rerender();
   }, () => { S.gLoaded = true; rerender(); });
+  if (window.__contas) db.collection('utilizadores').onSnapshot(sn => {
+    S.utils = new Map(sn.docs.map(d => [d.id, { id: d.id, ...d.data() }]));
+    rerender();
+  }, () => {});
   db.collection('propostas').onSnapshot(sn => {
     S.propostas = new Map(sn.docs.map(d => [d.id, { id: d.id, ...d.data() }]));
     rerender();
