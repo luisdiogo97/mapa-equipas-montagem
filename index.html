@@ -225,7 +225,10 @@ textarea{padding:10px;min-height:80px;width:100%}
 .gd.we{background:light-dark(#d8e3e9,#1b2a31)}
 .on{font-weight:700;font-size:14px;text-align:left;background:none;border:0;padding:0;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
 .meta{font-size:13px;color:var(--mute);margin:2px 0 6px}
+.meta.dt{font-weight:700;color:var(--ink)}
 .meta.nd{color:#9a6b00;font-weight:600}
+.g.off{background:light-dark(#d3dae1,#0c1418)}
+.g.off .add{opacity:.6}
 .pax{font-size:13px;margin-top:6px;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:6px}
 .pax input[type=text]{width:62px;min-height:0;height:24px;padding:0 4px;border:1px solid #c9d3dc;border-radius:5px;font-size:13px;font-weight:700;text-align:center;background:#fff}
 .pax input::placeholder{color:#9aa6b2;font-weight:400;font-size:12px}
@@ -529,6 +532,13 @@ const pessoaList = () => [...S.pessoas.values()].sort((a,b) => (a.ordem??999)-(b
 const obraList = () => [...S.obras.values()].sort((a,b) => (a.inicio||'9999').localeCompare(b.inicio||'9999') || a.nome.localeCompare(b.nome));
 
 // ---------- semana: colunas ----------
+const DIAC = ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+function obraDatas(o) {
+  if (!o.inicio) return 'Data indefinida';
+  const a = parse(o.inicio), b = parse(o.fim || o.inicio);
+  if (o.inicio === (o.fim || o.inicio)) return `${DIAC[a.getDay()]} ${ddmm(a)}`;
+  return `${DIAC[a.getDay()].slice(0,3)} ${ddmm(a)} a ${DIAC[b.getDay()].slice(0,3)} ${ddmm(b)}`;
+}
 function weekObras() {
   const a = wkKey(), b = key(addD(S.week, 6));
   const ids = new Set();
@@ -643,7 +653,7 @@ function renderWeek() {
   for (const o of obras) {
     const meta = [og(o).join(', ') || 'Sem gestor definido', o.gap ? 'GAP: ' + o.gap : '', o.cliente].filter(Boolean).map(esc).join(' · ');
     h += `<div class="g gh">${S.canWrite ? `<button class="rmw" data-a="rmweek" data-o="${esc(o.id)}" aria-label="Tirar ${esc(o.nome)} desta semana" title="Tirar desta semana">×</button>` : ''}<button class="on" data-a="editobra" data-o="${esc(o.id)}">${esc(o.nome)}</button>
-      ${meta || o.inicio ? `<div class="meta">${meta || '&nbsp;'}</div>` : ''}${o.inicio ? '' : '<div class="meta nd">Data indefinida</div>'}
+      ${meta || o.inicio ? `<div class="meta">${meta || '&nbsp;'}</div>` : ''}<div class="meta dt${o.inicio ? '' : ' nd'}">${esc(obraDatas(o))}</div>
       <select class="est ${esc(o.estado)}" data-a="estado" data-o="${esc(o.id)}" aria-label="Estado de ${esc(o.nome)}" ${S.canWrite ? '' : 'disabled'}>${ESTADOS.map(x => `<option ${x === o.estado ? 'selected' : ''}>${x}</option>`).join('')}</select>
       <label class="pax">Nº de pessoas <input type="text" data-a="pax" data-o="${esc(o.id)}" value="${esc(S.docs.get(o.id)?.pax ?? '')}" placeholder="${esc(o.pessoas || '—')}" aria-label="Nº de pessoas em ${esc(o.nome)} nesta semana" ${S.canWrite ? '' : 'disabled'}></label>
       ${o.notas ? `<div class="note">${esc(o.notas)}</div>` : ''}</div>`;
@@ -656,7 +666,7 @@ function renderWeek() {
     for (const o of obras) {
       const its = items(o.id, di);
       let th = 0;
-      h += `<div class="g${we}">`;
+      h += `<div class="g${we}${inRange(o.id, di) ? '' : ' off'}">`;
       for (const x of its) {
         th += x.h;
         const p = S.pessoas.get(x.pid);
