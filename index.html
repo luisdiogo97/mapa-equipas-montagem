@@ -225,6 +225,7 @@ textarea{padding:10px;min-height:80px;width:100%}
 .gd.we{background:light-dark(#d8e3e9,#1b2a31)}
 .on{font-weight:700;font-size:14px;text-align:left;background:none;border:0;padding:0;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
 .meta{font-size:13px;color:var(--mute);margin:2px 0 6px}
+.meta.nd{color:#9a6b00;font-weight:600}
 .pax{font-size:13px;margin-top:6px;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:6px}
 .pax input[type=text]{width:62px;min-height:0;height:24px;padding:0 4px;border:1px solid #c9d3dc;border-radius:5px;font-size:13px;font-weight:700;text-align:center;background:#fff}
 .pax input::placeholder{color:#9aa6b2;font-weight:400;font-size:12px}
@@ -462,6 +463,7 @@ td.grp{background:var(--panel);font-size:12px}
 .pg{font-size:12px;font-weight:700;color:var(--mute);padding:10px 0 4px}
 .pr{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;padding:4px 4px}
 .pr:hover{background:var(--panel)}
+.pr[hidden]{display:none}
 .pr .n{flex:1;font-weight:600}
 .pr .s{font-size:12px;color:var(--mute)}
 .pr .s.b{color:var(--amb);font-weight:600}
@@ -632,9 +634,9 @@ function renderWeek() {
   const cols = `minmax(96px,110px) repeat(${obras.length}, minmax(190px, 230px))`;
   let h = `<div class="grid" style="grid-template-columns:${cols}"><div class="g gh corner">Semana<b>${isoWeek(s)}</b></div>`;
   for (const o of obras) {
-    const meta = [og(o).join(', '), o.gap ? 'GAP: ' + o.gap : '', o.cliente].filter(Boolean).map(esc).join(' · ');
+    const meta = [og(o).join(', ') || 'Sem gestor definido', o.gap ? 'GAP: ' + o.gap : '', o.cliente].filter(Boolean).map(esc).join(' · ');
     h += `<div class="g gh">${S.canWrite ? `<button class="rmw" data-a="rmweek" data-o="${esc(o.id)}" aria-label="Tirar ${esc(o.nome)} desta semana" title="Tirar desta semana">×</button>` : ''}<button class="on" data-a="editobra" data-o="${esc(o.id)}">${esc(o.nome)}</button>
-      <div class="meta">${meta || '&nbsp;'}</div>
+      ${meta || o.inicio ? `<div class="meta">${meta || '&nbsp;'}</div>` : ''}${o.inicio ? '' : '<div class="meta nd">Data indefinida</div>'}
       <select class="est ${esc(o.estado)}" data-a="estado" data-o="${esc(o.id)}" aria-label="Estado de ${esc(o.nome)}" ${S.canWrite ? '' : 'disabled'}>${ESTADOS.map(x => `<option ${x === o.estado ? 'selected' : ''}>${x}</option>`).join('')}</select>
       <label class="pax">Nº de pessoas <input type="text" data-a="pax" data-o="${esc(o.id)}" value="${esc(S.docs.get(o.id)?.pax ?? '')}" placeholder="${esc(o.pessoas || '—')}" aria-label="Nº de pessoas em ${esc(o.nome)} nesta semana" ${S.canWrite ? '' : 'disabled'}></label>
       ${o.notas ? `<div class="note">${esc(o.notas)}</div>` : ''}</div>`;
@@ -974,12 +976,21 @@ function rmWeek(obraId) {
 // pôr obra existente na semana
 function openAddCol() {
   const on = new Set(weekObras().map(o => o.id));
-  const list = obraList().filter(o => !on.has(o.id) && o.estado !== 'Concluído');
-  openDlg(`<header><h2 id="dt">Pôr obra nesta semana</h2><div class="sub">Para obras sem datas ou fora das datas previstas.</div></header>
-   <div class="body"><div class="plist">${list.map(o => `<button class="pr" data-ao="${esc(o.id)}"><span class="n">${esc(o.nome)}</span><span class="s">${esc(o.inicio ? ddmm(parse(o.inicio)) + ' a ' + ddmm(parse(o.fim || o.inicio)) : 'Sem data')}</span></button>`).join('') || '<p class="meta">Todas as obras já estão nesta semana.</p>'}</div></div>
+  const all = obraList();
+  const list = [...all.filter(o => !on.has(o.id) && o.estado !== 'Concluído'), ...all.filter(o => !on.has(o.id) && o.estado === 'Concluído'), ...all.filter(o => on.has(o.id))];
+  const dt = o => o.inicio ? ddmm(parse(o.inicio)) + ' a ' + ddmm(parse(o.fim || o.inicio)) + '/' + String(parse(o.fim || o.inicio).getFullYear()).slice(2) : 'Data indefinida';
+  openDlg(`<header><h2 id="dt">Pôr obra nesta semana</h2><div class="sub">${all.length} obras · escreva para procurar</div>
+    <input type="search" id="aoq" placeholder="Procurar obra, gestor, GAP ou cliente" aria-label="Procurar obra" style="width:100%;margin-top:10px" autofocus></header>
+   <div class="body"><div class="plist">${list.map(o => `<button class="pr" data-ao="${esc(o.id)}" data-q="${esc(`${o.nome} ${og(o).join(' ')} ${o.gap || ''} ${o.cliente || ''}`.toLowerCase())}" ${on.has(o.id) ? 'disabled style="opacity:.5"' : ''}><span class="n">${esc(o.nome)}${o.estado === 'Concluído' ? ' <span class="s">· concluída</span>' : ''}</span><span class="s">${on.has(o.id) ? 'Já está nesta semana' : esc(dt(o))}</span></button>`).join('') || '<p class="meta">Ainda não há obras.</p>'}<p class="meta" id="aonone" hidden>Nenhuma obra encontrada.</p></div></div>
    <footer><button class="btn" id="aonew">+ Nova obra</button><span class="sp"></span><button class="btn" id="aox">Fechar</button></footer>`);
   $('#aox').addEventListener('click', closeDlg);
-  $('#aonew').addEventListener('click', () => openObra(null));
+  $('#aonew').addEventListener('click', () => openObra(null, null, wkKey()));
+  const norm = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  $('#aoq').addEventListener('input', e => {
+    const q = norm(e.target.value.trim()); let n = 0;
+    for (const b of dlg.querySelectorAll('[data-q]')) { const m = !q || norm(b.dataset.q).includes(q); b.hidden = !m; n += m; }
+    $('#aonone').hidden = n > 0;
+  });
   dlg.querySelector('.plist').addEventListener('click', e => {
     const b = e.target.closest('[data-ao]'); if (!b) return;
     const id = `${wkKey()}_${b.dataset.ao}`;
@@ -1028,13 +1039,13 @@ function wirePick(id) {
 }
 
 // ---------- obras ----------
-function openObra(id, preG) {
+function openObra(id, preG, wk) {
   const o = id ? S.obras.get(id) : { nome: '', gestores: preG ? [preG] : [], cliente: '', inicio: '', fim: '', estado: 'Confirmado', notas: '', gap: '' };
   openDlg(`<header><h2 id="dt">${id ? 'Editar obra' : 'Nova obra'}</h2></header>
    <form class="body" id="of">
     <div class="fld"><label for="f-nome">Obra</label><input type="text" id="f-nome" required value="${esc(o.nome)}" autofocus></div>
-    <div class="fld"><label>Gestores</label><div class="gbox">${gestorNames(og(o)).map(n => `<label class="ck"><input type="checkbox" data-gs="${esc(n)}" ${og(o).includes(n) ? 'checked' : ''}> ${esc(n)}</label>`).join('') || '<span class="meta">Acrescente gestores na aba Gestores.</span>'}</div></div>
-    <div class="fld"><label for="f-gap">GAP (apoio à produção)</label><select id="f-gap"><option value="">Escolher GAP</option>${[...GAPS, ...(o.gap && !GAPS.includes(o.gap) ? [o.gap] : [])].map(x => `<option ${x === o.gap ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></div>
+    <div class="fld"><label>Gestores</label><div class="gbox"><label class="ck"><input type="checkbox" data-gnone ${id && !og(o).length ? 'checked' : ''}> <span style="color:var(--mute)">Sem gestor definido</span></label>${gestorNames(og(o)).map(n => `<label class="ck"><input type="checkbox" data-gs="${esc(n)}" ${og(o).includes(n) ? 'checked' : ''}> ${esc(n)}</label>`).join('') || '<span class="meta">Acrescente gestores na aba Gestores.</span>'}</div></div>
+    <div class="fld"><label for="f-gap">GAP (apoio à produção)</label><select id="f-gap"><option value="">Sem GAP</option>${[...GAPS, ...(o.gap && !GAPS.includes(o.gap) ? [o.gap] : [])].map(x => `<option ${x === o.gap ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></div>
     <div class="fld"><label for="f-cliente">Cliente</label><input type="text" id="f-cliente" value="${esc(o.cliente)}"></div>
     <div class="row2"><div class="fld"><label for="f-ini">Início</label><input type="date" id="f-ini" value="${esc(o.inicio)}"></div>
     <div class="fld"><label for="f-fim">Fim</label><input type="date" id="f-fim" value="${esc(o.fim)}"></div></div>
@@ -1046,15 +1057,26 @@ function openObra(id, preG) {
   $('#ox').addEventListener('click', closeDlg);
   const save = async () => {
     const nome = $('#f-nome').value.trim(); if (!nome) { $('#f-nome').focus(); return; }
-    if (!$('#f-gap').value) { $('#f-gap').focus(); toast('Escolha o GAP da obra.'); return; }
     let ini = $('#f-ini').value, fim = $('#f-fim').value;
     if (ini && !fim) fim = ini; if (fim && !ini) ini = fim; if (ini > fim) [ini, fim] = [fim, ini];
     const gs = [...dlg.querySelectorAll('[data-gs]:checked')].map(x => x.dataset.gs);
     const body = { nome, gestores: gs, gestor: gs.join(', '), gap: $('#f-gap').value, cliente: $('#f-cliente').value.trim(), inicio: ini, fim, estado: $('#f-est').value, pessoas: $('#f-pax').value.trim(), notas: $('#f-notas').value.trim() };
     const ref = id ? S.db.collection('obras').doc(id) : S.db.collection('obras').doc();
     closeDlg();
-    try { await ref.set(body); toast(id ? 'Obra guardada.' : `Obra ${nome} criada.`); } catch (e) { fail(e); }
+    try {
+      await ref.set(body);
+      // criada a partir de uma semana: fica nessa semana mesmo sem datas (ou com datas fora dela)
+      if (!id && wk) {
+        const we = key(addD(parse(wk), 6));
+        if (!ini || !(ini <= we && fim >= wk)) await S.db.collection('alocacoes').doc(`${wk}_${ref.id}`).set({ semana: wk, obra: ref.id, itens: {}, chefe: {} });
+      }
+      toast(id ? 'Obra guardada.' : `Obra ${nome} criada.`);
+    } catch (e) { fail(e); }
   };
+  dlg.querySelector('.gbox')?.addEventListener('change', e => {
+    if (e.target.matches('[data-gnone]') && e.target.checked) dlg.querySelectorAll('[data-gs]').forEach(x => x.checked = false);
+    else if (e.target.matches('[data-gs]') && e.target.checked) { const n = dlg.querySelector('[data-gnone]'); if (n) n.checked = false; }
+  });
   $('#of').addEventListener('submit', e => { e.preventDefault(); save(); });
   $('#ook')?.addEventListener('click', save);
   $('#odel')?.addEventListener('click', () => {
@@ -1079,7 +1101,7 @@ function renderObras() {
   const list = obraList().filter(o => (!S.ofil || o.estado === S.ofil) && (!q || `${o.nome} ${og(o).join(' ')} ${o.gap || ''} ${o.cliente}`.toLowerCase().includes(q)));
   if (!S.oLoaded) { $('#otab').innerHTML = '<div class="empty"><h2>A carregar…</h2></div>'; return; }
   if (!list.length) { $('#otab').innerHTML = `<div class="empty"><h2>Nenhuma obra</h2><p>${S.obras.size ? 'Nada corresponde ao filtro.' : 'Crie a primeira obra.'}</p></div>`; return; }
-  $('#otab').innerHTML = `<table class="stack"><thead><tr><th>Obra</th><th>Gestor</th><th>GAP</th><th>Cliente</th><th>Datas</th><th>Pessoas</th><th>Estado</th><th>Notas</th><th></th></tr></thead><tbody>${list.map(o => `<tr class="click" data-eo="${esc(o.id)}"><td><b>${esc(o.nome)}</b></td><td>${esc(og(o).join(', '))}</td><td>${esc(o.gap || '')}</td><td>${esc(o.cliente)}</td><td>${o.inicio ? esc(ddmm(parse(o.inicio)) + ' a ' + ddmm(parse(o.fim)) + '/' + parse(o.fim).getFullYear()) : 'Sem data'}</td><td>${esc(o.pessoas || '')}</td><td><span class="pill ${esc(o.estado)}">${esc(o.estado)}</span></td><td>${esc(o.notas)}</td><td>${o.inicio ? `<button class="btn" data-go="${esc(o.inicio)}">Ver no mapa</button>` : ''}</td></tr>`).join('')}</tbody></table>`;
+  $('#otab').innerHTML = `<table class="stack"><thead><tr><th>Obra</th><th>Gestor</th><th>GAP</th><th>Cliente</th><th>Datas</th><th>Pessoas</th><th>Estado</th><th>Notas</th><th></th></tr></thead><tbody>${list.map(o => `<tr class="click" data-eo="${esc(o.id)}"><td><b>${esc(o.nome)}</b></td><td>${esc(og(o).join(', ') || 'Sem gestor definido')}</td><td>${esc(o.gap || '')}</td><td>${esc(o.cliente)}</td><td>${o.inicio ? esc(ddmm(parse(o.inicio)) + ' a ' + ddmm(parse(o.fim)) + '/' + parse(o.fim).getFullYear()) : 'Data indefinida'}</td><td>${esc(o.pessoas || '')}</td><td><span class="pill ${esc(o.estado)}">${esc(o.estado)}</span></td><td>${esc(o.notas)}</td><td>${o.inicio ? `<button class="btn" data-go="${esc(o.inicio)}">Ver no mapa</button>` : ''}</td></tr>`).join('')}</tbody></table>`;
 }
 $('#otab').addEventListener('click', e => {
   const g = e.target.closest('[data-go]'); if (g) { e.stopPropagation(); goWeek(monday(parse(g.dataset.go))); location.hash = 'semana'; return; }
@@ -1154,7 +1176,7 @@ function renderGestores() {
   let hi = dated.length ? dated.reduce((m, o) => (o.fim || o.inicio) > m ? (o.fim || o.inicio) : m, dated[0].fim || dated[0].inicio) : null;
   const lod = lo && parse(lo), span = lo ? Math.max(1, (parse(hi) - lod) / 864e5 + 1) : 1;
   const pos = d => ((parse(d) - lod) / 864e5) / span * 100;
-  const fmt = o => o.inicio ? `${ddmm(parse(o.inicio))} a ${ddmm(parse(o.fim || o.inicio))}/${parse(o.fim || o.inicio).getFullYear()}` : 'Sem data';
+  const fmt = o => o.inicio ? `${ddmm(parse(o.inicio))} a ${ddmm(parse(o.fim || o.inicio))}/${parse(o.fim || o.inicio).getFullYear()}` : 'Data indefinida';
   const dur = o => o.inicio ? Math.round((parse(o.fim || o.inicio) - parse(o.inicio)) / 864e5) + 1 : 0;
   const row = (o, bar) => {
     const others = og(o).filter(x => x !== g.nome);
@@ -1170,7 +1192,7 @@ function renderGestores() {
   $('#gtab').innerHTML = `<div class="gw"><div class="gl">${side}</div><div class="gp">${msel}
     <div class="ghd"><h2>${esc(g.nome)}</h2><span class="meta" style="margin:0 0 4px">${g.num ? 'Nº ' + esc(g.num) : ''}</span><span class="sp"></span>${S.canWrite ? `<button class="btn" data-eg="${esc(g.id)}">Editar gestor</button><button class="btn pri" data-newfor="${esc(g.nome)}">+ Obra para ${esc(g.nome.split(' ')[0])}</button>` : ''}</div>
     <div class="gst"><div><b>${nAct}</b><span>obras ativas</span></div><div><b>${nConf}</b><span>confirmadas</span></div><div><b>${nPend}</b><span>pendentes</span></div><div><b>${next ? esc(ddmm(parse(next.inicio))) : '—'}</b><span>${next ? 'próxima: ' + esc(next.nome) : 'sem próximas obras'}</span></div></div>
-    ${obs.length ? sec('Em curso', groups.curso, true) + sec('A seguir', groups.futuras, true) + sec('Sem data', groups.semdata, false) + sec('Concluídas', groups.feitas, false) : `<div class="empty"><h2>Sem obras</h2><p>${esc(g.nome)} ainda não tem obras atribuídas.</p></div>`}
+    ${obs.length ? sec('Em curso', groups.curso, true) + sec('A seguir', groups.futuras, true) + sec('Data indefinida', groups.semdata, false) + sec('Concluídas', groups.feitas, false) : `<div class="empty"><h2>Sem obras</h2><p>${esc(g.nome)} ainda não tem obras atribuídas.</p></div>`}
   </div></div>`;
 }
 $('#gtab').addEventListener('click', e => {
@@ -1524,7 +1546,7 @@ async function buildReport(a, b, label) {
   const oh = ['Obra', 'Gestores', 'Cliente', 'Estado', 'Início', 'Fim', 'Nº de pessoas previsto', 'Horas', '% das horas', 'Dias com equipa', 'Pessoas diferentes', 'Média de pessoas por dia', 'Dias de trabalho', 'Chefes de obra'];
   head(ob, 'OBRAS NO PERÍODO', oh.length); tableHead(ob, 4, oh);
   obras.forEach((x, i) => { const r = 5 + i, o = x.o;
-    ob.row(r, 1, [o.nome, og(o).join(', '), o.cliente || '', o.estado || '', o.inicio ? xDate(parse(o.inicio)) : 'Sem data', o.fim ? xDate(parse(o.fim)) : '', o.pessoas || '', x.h, totH ? x.h / totH : 0, x.days, x.ppl, x.days ? x.dp / x.days : 0, x.dp, x.bosses.join(', ')],
+    ob.row(r, 1, [o.nome, og(o).join(', '), o.cliente || '', o.estado || '', o.inicio ? xDate(parse(o.inicio)) : 'Data indefinida', o.fim ? xDate(parse(o.fim)) : '', o.pessoas || '', x.h, totH ? x.h / totH : 0, x.days, x.ppl, x.days ? x.dp / x.days : 0, x.dp, x.bosses.join(', ')],
       ['tdb', 'td', 'td', 'tdc', 'date', 'date', 'tdc', 'n1', 'pct', 'n0', 'n0', 'n1', 'n0', 'td']); });
   const ot = 5 + obras.length; ob.row(ot, 1, ['Total', '', '', '', '', '', '', totH, totH ? 1 : 0, new Set(recs.map(r => r.ds)).size, people.size, '', diasPessoa, ''], ['tt', 'tt', 'tt', 'tt', 'tt', 'tt', 'tt', 'tn', 'tn', 'tn', 'tn', 'tt', 'tn', 'tt']);
   [34, 24, 18, 12, 11, 11, 12, 10, 10, 11, 11, 12, 11, 30].forEach((w, i) => ob.widths[i + 1] = w); ob.freeze = [5, 2];
@@ -1650,7 +1672,7 @@ $('#gridbox').addEventListener('click', e => {
   else if (a === 'clrday') clearDay(b.dataset.o, +b.dataset.d);
   else if (a === 'cpnext') copyDay(b.dataset.o, +b.dataset.d, [+b.dataset.d + 1]);
   else if (a === 'cpfri') { const d0 = +b.dataset.d; copyDay(b.dataset.o, d0, [1,2,3,4].filter(x => x > d0 && inRange(b.dataset.o, x))); }
-  else if (a === 'newobra') openObra(null);
+  else if (a === 'newobra') openObra(null, null, wkKey());
   else if (a === 'addcol') openAddCol();
 });
 $('#gridbox').addEventListener('change', e => {
