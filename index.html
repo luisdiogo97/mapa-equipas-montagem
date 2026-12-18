@@ -512,8 +512,8 @@ const S = {
 {
   const saved = ls.get('week', null);
   const now = monday(new Date());
-  const first27 = new Date(2027, 0, 4);
-  S.week = saved ? parse(saved) : (now < first27 ? first27 : now);
+  const first = new Date(2026, 11, 21);
+  S.week = saved ? parse(saved) : (now < first ? first : now);
 }
 const wkKey = () => key(S.week);
 const pessoaList = () => [...S.pessoas.values()].sort((a,b) => (a.ordem??999)-(b.ordem??999) || a.nome.localeCompare(b.nome));
@@ -1252,10 +1252,10 @@ $('#enew').addEventListener('click', () => openPessoa(null));
 
 // ---------- horas ----------
 function periods() {
-  const now = new Date(), y0 = 2027, y1 = Math.max(2028, now.getFullYear() + 1);
-  if (S.hp === 'ano') { const out = []; for (let y = y0; y <= y1; y++) out.push({ v: String(y), l: String(y), a: new Date(y,0,1), b: new Date(y,11,31) }); return out; }
-  if (S.hp === 'mes') { const out = []; for (let y = y0; y <= y1; y++) for (let m = 0; m < 12; m++) out.push({ v: `${y}-${m}`, l: `${MESL[m]} ${y}`, a: new Date(y,m,1), b: new Date(y,m+1,0) }); return out; }
-  const out = []; let d = monday(new Date(y0, 0, 1)); const end = new Date(y1, 11, 31);
+  const now = new Date(), y0 = 2026, y1 = Math.max(2028, now.getFullYear() + 1), START = new Date(2026, 11, 21);
+  if (S.hp === 'ano') { const out = []; for (let y = y0; y <= y1; y++) out.push({ v: String(y), l: String(y), a: y === y0 ? START : new Date(y,0,1), b: new Date(y,11,31) }); return out; }
+  if (S.hp === 'mes') { const out = []; for (let y = y0; y <= y1; y++) for (let m = 0; m < 12; m++) if (y > y0 || m === 11) out.push({ v: `${y}-${m}`, l: `${MESL[m]} ${y}`, a: new Date(y,m,1), b: new Date(y,m+1,0) }); return out; }
+  const out = []; let d = new Date(START); const end = new Date(y1, 11, 31);
   while (d <= end) { const e = addD(d, 6); out.push({ v: key(d), l: `Semana ${isoWeek(d)} · ${ddmm(d)} a ${ddmm(e)}/${e.getFullYear()}`, a: d, b: e }); d = addD(d, 7); }
   return out;
 }
