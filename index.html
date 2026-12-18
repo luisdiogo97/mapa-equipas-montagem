@@ -181,7 +181,7 @@ nav a[aria-current=page]{color:var(--ink);border-color:var(--red)}
 </style>
 <header>
  <div class="top"><h1>Mapa de equipas</h1><span id="status">A ligar…</span><div class="logo" role="img" aria-label="Movecho"></div></div>
- <nav id="nav"><a href="#semana">Semana</a><a href="#horas">Horas</a><a href="#obras">Obras</a><a href="#equipa">Equipa</a><a href="#gestores">Gestores</a></nav>
+ <nav id="nav"><a href="#semana">Semana</a><a href="#horas">Horas</a><a href="#obras">Obras</a><a href="#equipa">Equipa</a><a href="#gestores">Gestores</a><a href="#gaps">GAP</a></nav>
 </header>
 
 <style>
@@ -381,6 +381,13 @@ td.grp{background:var(--panel);font-size:12px}
   <button class="btn pri" id="onew">+ Nova obra</button>
  </div>
  <div class="scroll" id="otab"></div>
+</section>
+
+<section id="v-gaps" hidden>
+ <div class="bar">
+  <input type="text" id="psearch" placeholder="Procurar GAP" aria-label="Procurar GAP">
+ </div>
+ <div id="ptab"></div>
 </section>
 
 <section id="v-gestores" hidden>
@@ -1039,8 +1046,8 @@ function wirePick(id) {
 }
 
 // ---------- obras ----------
-function openObra(id, preG, wk) {
-  const o = id ? S.obras.get(id) : { nome: '', gestores: preG ? [preG] : [], cliente: '', inicio: '', fim: '', estado: 'Confirmado', notas: '', gap: '' };
+function openObra(id, preG, wk, preGap) {
+  const o = id ? S.obras.get(id) : { nome: '', gestores: preG ? [preG] : [], cliente: '', inicio: '', fim: '', estado: 'Confirmado', notas: '', gap: preGap || '' };
   openDlg(`<header><h2 id="dt">${id ? 'Editar obra' : 'Nova obra'}</h2></header>
    <form class="body" id="of">
     <div class="fld"><label for="f-nome">Obra</label><input type="text" id="f-nome" required value="${esc(o.nome)}" autofocus></div>
@@ -1205,6 +1212,60 @@ $('#gtab').addEventListener('click', e => {
 $('#gsearch').addEventListener('input', renderGestores);
 $('#gtab').addEventListener('change', e => { if (e.target.id === 'gsl') { S.gsel = e.target.value; ls.set('gsel', S.gsel); renderGestores(); } });
 $('#gnew').addEventListener('click', () => openGestor(null));
+
+// ---------- GAP ----------
+const SEMGAP = 'Sem GAP';
+function pObras(nome) { return obraList().filter(o => nome === SEMGAP ? !o.gap : o.gap === nome); }
+function renderGaps() {
+  const q = $('#psearch').value.trim().toLowerCase();
+  const today = key(new Date());
+  const all = [...GAPS, ...new Set([...S.obras.values()].map(o => o.gap).filter(x => x && !GAPS.includes(x)))].map(n => ({ id: n, nome: n, num: '' })).concat([{ id: SEMGAP, nome: SEMGAP, num: '' }]);
+  const list = all.filter(g => !q || `${g.nome} ${g.num}`.toLowerCase().includes(q));
+  if (!S.psel || !all.some(x => x.id === S.psel)) {
+    const best = all.slice().sort((a, b) => pObras(b.nome).filter(o => gStage(o, today) !== 'feitas').length - pObras(a.nome).filter(o => gStage(o, today) !== 'feitas').length)[0];
+    S.psel = ls.get('psel', null); if (!all.some(x => x.id === S.psel)) S.psel = best.id;
+  }
+  const side = list.map(g => {
+    const n = pObras(g.nome).filter(o => gStage(o, today) !== 'feitas').length;
+    return `<button data-ps2="${esc(g.id)}" aria-current="${g.id === S.psel}"><span class="gn">${esc(g.nome)}<small>${g.num ? 'Nº ' + esc(g.num) : '&nbsp;'}</small></span><span class="gc" title="Obras ativas">${n}</span></button>`;
+  }).join('') || '<p class="meta" style="padding:12px">Nenhum GAP corresponde à procura.</p>';
+  const g = all.find(x => x.id === S.psel);
+  const obs = pObras(g.nome);
+  const groups = { curso: [], futuras: [], semdata: [], feitas: [] };
+  for (const o of obs) groups[gStage(o, today)].push(o);
+  groups.feitas.sort((a, b) => (b.fim || '').localeCompare(a.fim || ''));
+  const dated = obs.filter(o => o.inicio && gStage(o, today) !== 'feitas');
+  let lo = dated.length ? dated.reduce((m, o) => o.inicio < m ? o.inicio : m, dated[0].inicio) : null;
+  let hi = dated.length ? dated.reduce((m, o) => (o.fim || o.inicio) > m ? (o.fim || o.inicio) : m, dated[0].fim || dated[0].inicio) : null;
+  const lod = lo && parse(lo), span = lo ? Math.max(1, (parse(hi) - lod) / 864e5 + 1) : 1;
+  const pos = d => ((parse(d) - lod) / 864e5) / span * 100;
+  const fmt = o => o.inicio ? `${ddmm(parse(o.inicio))} a ${ddmm(parse(o.fim || o.inicio))}/${parse(o.fim || o.inicio).getFullYear()}` : 'Data indefinida';
+  const dur = o => o.inicio ? Math.round((parse(o.fim || o.inicio) - parse(o.inicio)) / 864e5) + 1 : 0;
+  const row = (o, bar) => {
+    const others = og(o);
+    const b = bar && o.inicio && lo ? `<div><div class="trk"><i class="${esc(o.estado)}" style="left:${pos(o.inicio).toFixed(2)}%;width:${Math.max(1.5, (dur(o) / span) * 100).toFixed(2)}%"></i>${today >= lo && today <= hi ? `<em style="left:${pos(today).toFixed(2)}%" title="Hoje"></em>` : ''}</div></div>` : '<div></div>';
+    return `<div class="orow"><div><div class="t" data-eo2="${esc(o.id)}">${esc(o.nome)}</div><div class="m"><span class="pill ${esc(o.estado)}">${esc(o.estado)}</span> · <b>${esc(fmt(o))}</b>${o.inicio ? ` · ${dur(o)} ${dur(o) > 1 ? 'dias' : 'dia'}` : ''}${o.pessoas ? ` · ${esc(o.pessoas)} ${/^1$/.test(o.pessoas) ? 'pessoa' : 'pessoas'}` : ''}${o.cliente ? ` · ${esc(o.cliente)}` : ''}${others.length ? ` · gestor ${esc(others.join(', '))}` : ' · sem gestor definido'}</div>${o.notas ? `<div class="m">${esc(o.notas)}</div>` : ''}</div>${b}<div>${o.inicio ? `<button class="btn" data-go2="${esc(o.inicio)}">Ver no mapa</button>` : ''}</div></div>`;
+  };
+  const sec = (t, arr, bar) => arr.length ? `<div class="gsec"><h3>${t} <span>${arr.length}</span></h3>${bar && lo ? `<div class="orow" style="border:0;padding:0 12px;margin:0"><div></div><div class="tl"><span>${ddmm(lod)}</span><span>${ddmm(parse(hi))}/${parse(hi).getFullYear()}</span></div><div></div></div>` : ''}${arr.map(o => row(o, bar)).join('')}</div>` : '';
+  const nAct = groups.curso.length + groups.futuras.length + groups.semdata.length;
+  const nConf = obs.filter(o => o.estado === 'Confirmado' && gStage(o, today) !== 'feitas').length;
+  const nPend = obs.filter(o => o.estado === 'Pendente' && gStage(o, today) !== 'feitas').length;
+  const next = groups.futuras[0];
+  const msel = `<select class="gsl" id="psl" aria-label="Escolher GAP">${all.map(x => `<option value="${esc(x.id)}" ${x.id === S.psel ? 'selected' : ''}>${esc(x.nome)} (${pObras(x.nome).filter(o => gStage(o, today) !== 'feitas').length})</option>`).join('')}</select>`;
+  $('#ptab').innerHTML = `<div class="gw"><div class="gl">${side}</div><div class="gp">${msel}
+    <div class="ghd"><h2>${esc(g.nome)}</h2><span class="meta" style="margin:0 0 4px">${g.num ? 'Nº ' + esc(g.num) : ''}</span><span class="sp"></span>${S.canWrite && g.id !== SEMGAP ? `<button class="btn pri" data-newgap="${esc(g.nome)}">+ Obra para ${esc(g.nome.split(' ')[0])}</button>` : ''}</div>
+    <div class="gst"><div><b>${nAct}</b><span>obras ativas</span></div><div><b>${nConf}</b><span>confirmadas</span></div><div><b>${nPend}</b><span>pendentes</span></div><div><b>${next ? esc(ddmm(parse(next.inicio))) : '—'}</b><span>${next ? 'próxima: ' + esc(next.nome) : 'sem próximas obras'}</span></div></div>
+    ${obs.length ? sec('Em curso', groups.curso, true) + sec('A seguir', groups.futuras, true) + sec('Data indefinida', groups.semdata, false) + sec('Concluídas', groups.feitas, false) : `<div class="empty"><h2>Sem obras</h2><p>${esc(g.nome)} ainda não tem obras atribuídas.</p></div>`}
+  </div></div>`;
+}
+$('#ptab').addEventListener('click', e => {
+  const sel = e.target.closest('[data-ps2]'); if (sel) { S.psel = sel.dataset.ps2; ls.set('psel', S.psel); renderGaps(); return; }
+  const go = e.target.closest('[data-go2]'); if (go) { goWeek(monday(parse(go.dataset.go2))); location.hash = 'semana'; return; }
+  const eo = e.target.closest('[data-eo2]'); if (eo) { openObra(eo.dataset.eo2); return; }
+  const nf = e.target.closest('[data-newgap]'); if (nf) { openObra(null, null, null, nf.dataset.newgap); return; }
+});
+$('#psearch').addEventListener('input', renderGaps);
+$('#ptab').addEventListener('change', e => { if (e.target.id === 'psl') { S.psel = e.target.value; ls.set('psel', S.psel); renderGaps(); } });
 
 // ---------- equipa ----------
 function openPessoa(id) {
@@ -1687,7 +1748,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'ArrowRight' && e.altKey) goWeek(addD(S.week, 7));
 });
 
-const VIEWS = ['semana', 'horas', 'obras', 'equipa', 'gestores'];
+const VIEWS = ['semana', 'horas', 'obras', 'equipa', 'gestores', 'gaps'];
 const ADMIN_VIEWS = ['equipa'];
 const route = () => { const h = location.hash.slice(1); return VIEWS.includes(h) && (S.isAdmin || !ADMIN_VIEWS.includes(h)) ? h : 'semana'; };
 function applyRole() {
@@ -1705,6 +1766,7 @@ function show() {
   if (r === 'obras') renderObras();
   if (r === 'equipa') renderEquipa();
   if (r === 'gestores') renderGestores();
+  if (r === 'gaps') renderGaps();
 }
 addEventListener('hashchange', show);
 
@@ -1715,6 +1777,7 @@ function rerender() {
   if (r === 'obras') renderObras();
   if (r === 'equipa') renderEquipa();
   if (r === 'gestores') renderGestores();
+  if (r === 'gaps') renderGaps();
   if (r === 'horas') renderHoras();
   S.redrawPicker?.();
 }
