@@ -225,6 +225,30 @@ textarea{padding:10px;min-height:80px;width:100%}
 .gd.we{background:light-dark(#d8e3e9,#1b2a31)}
 .on{font-weight:700;font-size:14px;text-align:left;background:none;border:0;padding:0;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
 .meta{font-size:13px;color:var(--mute);margin:2px 0 6px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{min-height:44px;padding:0 16px;border:0;background:var(--bg);font-weight:600;color:var(--mute)}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.days [data-dd]{cursor:pointer}
+.days [data-dd]:hover{filter:brightness(.97)}
+.days .sel{background:var(--ink)!important}
+.days .sel span,.days .sel b{color:var(--bg)!important}
+.dlink{border:0;background:none;font:inherit;font-weight:700;display:flex;flex-direction:column;align-items:center;cursor:pointer;color:inherit;padding:2px 6px;border-radius:4px}
+.dlink:hover{background:var(--bg)}
+.dlink small{font-weight:400}
+.dayv .dhd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.dayv .dhd h2{font-size:26px;margin:0}
+.dayv .dhd .fer{font-size:14px;color:#9a6b00;font-family:Inter,system-ui,sans-serif;font-weight:600}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;align-items:start}
+.dcard{border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.dcard .g{border-right:0}
+.dcard .gh{position:relative}
+.dcard .dcell{border-bottom:0;min-height:60px}
+.lnk{border:0;background:none;padding:0;font:inherit;color:var(--ink);text-decoration:underline;cursor:pointer}
+.dfree{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
+.dfree h3{font-size:15px;margin:0 0 8px}
+.dfree h3 span{color:var(--mute);font-weight:400}
+.fp{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:3px 10px;margin:0 6px 6px 0;font-size:13px;background:var(--panel)}
 .meta.dt{font-weight:700;color:var(--ink)}
 .meta.nd{color:#9a6b00;font-weight:600}
 .g.off{background:light-dark(#d3dae1,#0c1418)}
@@ -316,6 +340,7 @@ button.wcb.ok:hover{background:#a9dfb3}
   <button class="btn ico" id="next" aria-label="Semana seguinte">›</button>
   <input type="date" id="jump" aria-label="Ir para a data">
   <button class="btn" id="today">Esta semana</button>
+  <div class="seg" role="group" aria-label="Vista"><button type="button" data-vista="semana">Semana</button><button type="button" data-vista="dia">Dia</button></div>
   <span class="sp"></span>
   <button class="btn" id="addcol">+ Obra nesta semana</button>
   <button class="btn" id="copy">Copiar semana anterior</button>
@@ -519,7 +544,7 @@ const S = {
   pLoaded: false, oLoaded: false,
   hp: ls.get('hp', 'mes'), hm: 'obra', hobra: '', hval: null,
   gestores: new Map(), gLoaded: false, gsel: null, ausencias: new Map(), isAdmin: false,
-  ofil: '', efil: '', lastH: ls.get('lastH', 8),
+  ofil: '', efil: '', lastH: ls.get('lastH', 8), vista: ls.get('vista', 'semana'), dia: null,
 };
 {
   const saved = ls.get('week', null);
@@ -618,6 +643,49 @@ function dayUse(di) { // pid -> [obraId]
   return m;
 }
 
+function headHTML(o) {
+    const meta = [og(o).join(', ') || 'Sem gestor definido', o.gap ? 'GAP: ' + o.gap : '', o.cliente].filter(Boolean).map(esc).join(' · ');
+    return `${S.canWrite ? `<button class="rmw" data-a="rmweek" data-o="${esc(o.id)}" aria-label="Tirar ${esc(o.nome)} desta semana" title="Tirar desta semana">×</button>` : ''}<button class="on" data-a="editobra" data-o="${esc(o.id)}">${esc(o.nome)}</button>
+      ${meta || o.inicio ? `<div class="meta">${meta || '&nbsp;'}</div>` : ''}<div class="meta dt${o.inicio ? '' : ' nd'}">${esc(obraDatas(o))}</div>
+      <select class="est ${esc(o.estado)}" data-a="estado" data-o="${esc(o.id)}" aria-label="Estado de ${esc(o.nome)}" ${S.canWrite ? '' : 'disabled'}>${ESTADOS.map(x => `<option ${x === o.estado ? 'selected' : ''}>${x}</option>`).join('')}</select>
+      <label class="pax">Nº de pessoas <input type="text" data-a="pax" data-o="${esc(o.id)}" value="${esc(S.docs.get(o.id)?.pax ?? '')}" placeholder="${esc(o.pessoas || '—')}" aria-label="Nº de pessoas em ${esc(o.nome)} nesta semana" ${S.canWrite ? '' : 'disabled'}></label>
+      ${o.notas ? `<div class="note">${esc(o.notas)}</div>` : ''}`;
+}
+function cellHTML(o, di, use, hrs, dk) {
+      const its = items(o.id, di);
+      let th = 0;
+      let h = '';
+      for (const x of its) {
+        th += x.h;
+        const p = S.pessoas.get(x.pid);
+        const other = (use.get(x.pid) || []).filter(id => id !== o.id);
+        const tot = hrs.get(x.pid) || 0, over = tot > LIM && other.length > 0, ab = absOn(x.pid, dk);
+        const tip = [over ? `${fh(tot)} h neste dia em várias obras (máximo ${LIM} h)` : '', other.length ? `Também em ${other.map(id => S.obras.get(id)?.nome || '?').join(', ')}` : '', ab ? `${ab.tipo} neste dia` : ''].filter(Boolean).join(' · ');
+        const boss = x.pid === chefe(o.id, di);
+        const cls = over ? ' cf' : ab ? ' abs' : boss ? ' boss' : other.length ? ' multi' : '';
+        h += `<button class="chip${cls}" data-a="chip" data-o="${esc(o.id)}" data-d="${di}" data-p="${esc(x.pid)}" title="${esc([boss ? 'Chefe de obra' : '', tip].filter(Boolean).join(' · '))}"><span class="n">${over ? '⚠ ' : ''}${esc(p?.nome || 'Pessoa removida')}</span>${ab ? `<span class="bt">${esc(ab.tipo)}</span>`  : other.length && !over ? '<span class="bt">+1 obra</span>' : ''}<span class="h">${fh(x.h)} h</span></button>`;
+      }
+      if (S.canWrite) h += `<button class="add" data-a="pick" data-o="${esc(o.id)}" data-d="${di}">+ Pessoa</button>`;
+      if (its.length) h += `<div class="tot"><span>${its.length} ${its.length > 1 ? 'pessoas' : 'pessoa'} · ${fh(th)} h</span>${S.canWrite ? `${di < 6 ? `<button class="tb" data-a="cpnext" data-o="${esc(o.id)}" data-d="${di}" title="Copiar esta equipa para ${DIA[di + 1].toLowerCase()}">Copiar →</button>` : ''}<button class="tb x" data-a="clrday" data-o="${esc(o.id)}" data-d="${di}" title="Tirar todas as pessoas deste dia" aria-label="Tirar todas as pessoas deste dia">×</button>` : ''}</div>`;
+      return h;
+}
+
+function curDia() {
+  if (S.dia == null) { const t = Math.round((monday(new Date()) - S.week) / 864e5) === 0 ? (new Date().getDay() + 6) % 7 : 0; S.dia = t; }
+  return S.dia;
+}
+function dayHTML(allObras) {
+  const di = curDia(), d = addD(S.week, di), dk = key(d), fer = feriado(dk);
+  const use = dayUse(di), hrs = dayHours(di);
+  const obras = allObras.filter(o => inRange(o.id, di) || items(o.id, di).length);
+  const fora = allObras.filter(o => !obras.includes(o));
+  const livres = availOn(di).filter(p => !use.has(p.id));
+  let h = `<div class="dayv"><div class="dhd"><button class="btn ico" data-a="dmove" data-s="-1" aria-label="Dia anterior">‹</button><h2>${DIAC[d.getDay()]}, ${ddmm(d)}/${d.getFullYear()}${fer ? ` <span class="fer">Feriado · ${esc(fer)}</span>` : ''}</h2><button class="btn ico" data-a="dmove" data-s="1" aria-label="Dia seguinte">›</button><span class="sp"></span><span class="meta">${obras.length} ${obras.length === 1 ? 'obra' : 'obras'} · ${use.size} ${use.size === 1 ? 'pessoa' : 'pessoas'} a trabalhar</span></div>`;
+  h += obras.length ? `<div class="dgrid">${obras.map(o => `<div class="dcard"><div class="g gh">${headHTML(o)}</div><div class="g dcell${di > 4 || fer ? ' we' : ''}">${cellHTML(o, di, use, hrs, dk)}</div></div>`).join('')}</div>` : `<div class="empty"><h2>Sem obras neste dia</h2></div>`;
+  if (fora.length) h += `<p class="meta" style="margin-top:12px">Esta semana, fora deste dia: ${fora.map(o => `<button class="lnk" data-a="editobra" data-o="${esc(o.id)}">${esc(o.nome)}</button>`).join(', ')}</p>`;
+  h += `<div class="dfree"><h3>Livres neste dia <span>${livres.length}</span></h3>${livres.length ? livres.map(p => `<span class="fp">${esc(p.nome)}</span>`).join('') : '<span class="meta">Ninguém livre.</span>'}</div></div>`;
+  return h;
+}
 function renderWeek() {
   const s = S.week, e = addD(s, 6);
   $('#wkl').innerHTML = `Semana ${isoWeek(s)}<small>${pad(s.getDate())} ${MES[s.getMonth()]} a ${pad(e.getDate())} ${MES[e.getMonth()]} ${e.getFullYear()}</small>`;
@@ -636,51 +704,30 @@ function renderWeek() {
     const need = di < 5 ? needOn(di) : 0, avail = availOn(di).length;
     if (need > avail) shortages.push(`${DIA[di].slice(0,3)} ${ddmm(addD(s, di))}: pedem ${need}, há ${avail}`);
     const msg = over ? `${over} com mais de ${LIM} h em várias obras` : absUsed ? `${absUsed} de férias/ausente` : need > avail ? `faltam ${need - avail} pessoas` : (use.size ? fh(h) + ' h' : 'ninguém');
-    dh += `<div class="${over || absUsed || need > avail ? 'warn' : ''}"><span>${DIA[di].slice(0,3)} ${ddmm(addD(s, di))}${feriado(k) ? ' · feriado' : ''}</span><b>${use.size}</b><span>${esc(msg)}</span><span class="dn">${di < 5 && need ? `Pedidas ${need} · disponíveis ${avail}` : `Disponíveis ${avail}`}</span></div>`;
+    dh += `<div class="${over || absUsed || need > avail ? 'warn' : ''}${S.vista === 'dia' && di === curDia() ? ' sel' : ''}" data-dd="${di}" role="button" tabindex="0" title="Ver só este dia"><span>${DIA[di].slice(0,3)} ${ddmm(addD(s, di))}${feriado(k) ? ' · feriado' : ''}</span><b>${use.size}</b><span>${esc(msg)}</span><span class="dn">${di < 5 && need ? `Pedidas ${need} · disponíveis ${avail}` : `Disponíveis ${avail}`}</span></div>`;
   }
   $('#days').innerHTML = dh;
   $('#alert').hidden = !shortages.length;
   if (shortages.length) $('#alert').innerHTML = `<b>Faltam pessoas esta semana.</b> O nº de pessoas pedido pelas obras é maior do que o de pessoas disponíveis: ${shortages.map(esc).join(' · ')}.`;
   renderDisp(); renderConf();
+  document.querySelectorAll('[data-vista]').forEach(b => b.setAttribute('aria-pressed', b.dataset.vista === S.vista));
   const box = $('#gridbox');
   if (!S.loadedW && !obras.length) { box.innerHTML = `<div class="empty"><h2>A carregar a semana…</h2></div>`; return; }
   if (!obras.length) {
     box.innerHTML = `<div class="empty"><h2>Sem obras nesta semana</h2><p>As obras aparecem aqui nas semanas entre a data de início e a de fim.</p>${S.canWrite ? '<button class="btn pri" data-a="newobra">+ Nova obra</button> <button class="btn" data-a="addcol">Pôr uma obra existente nesta semana</button>' : ''}</div>`;
     return;
   }
+  document.querySelectorAll('[data-vista]').forEach(b => b.setAttribute('aria-pressed', b.dataset.vista === S.vista));
+  if (S.vista === 'dia') { box.innerHTML = dayHTML(obras); return; }
   const cols = `minmax(96px,110px) repeat(${obras.length}, minmax(190px, 230px))`;
   let h = `<div class="grid" style="grid-template-columns:${cols}"><div class="g gh corner">Semana<b>${isoWeek(s)}</b></div>`;
-  for (const o of obras) {
-    const meta = [og(o).join(', ') || 'Sem gestor definido', o.gap ? 'GAP: ' + o.gap : '', o.cliente].filter(Boolean).map(esc).join(' · ');
-    h += `<div class="g gh">${S.canWrite ? `<button class="rmw" data-a="rmweek" data-o="${esc(o.id)}" aria-label="Tirar ${esc(o.nome)} desta semana" title="Tirar desta semana">×</button>` : ''}<button class="on" data-a="editobra" data-o="${esc(o.id)}">${esc(o.nome)}</button>
-      ${meta || o.inicio ? `<div class="meta">${meta || '&nbsp;'}</div>` : ''}<div class="meta dt${o.inicio ? '' : ' nd'}">${esc(obraDatas(o))}</div>
-      <select class="est ${esc(o.estado)}" data-a="estado" data-o="${esc(o.id)}" aria-label="Estado de ${esc(o.nome)}" ${S.canWrite ? '' : 'disabled'}>${ESTADOS.map(x => `<option ${x === o.estado ? 'selected' : ''}>${x}</option>`).join('')}</select>
-      <label class="pax">Nº de pessoas <input type="text" data-a="pax" data-o="${esc(o.id)}" value="${esc(S.docs.get(o.id)?.pax ?? '')}" placeholder="${esc(o.pessoas || '—')}" aria-label="Nº de pessoas em ${esc(o.nome)} nesta semana" ${S.canWrite ? '' : 'disabled'}></label>
-      ${o.notas ? `<div class="note">${esc(o.notas)}</div>` : ''}</div>`;
-  }
+  for (const o of obras) h += `<div class="g gh">${headHTML(o)}</div>`;
   for (let di = 0; di < 7; di++) {
     const we = di > 4 ? ' we' : '';
     const use = dayUse(di), hrs = dayHours(di), dk = key(addD(s, di));
     const fer = feriado(dk);
-    h += `<div class="g gd${we || (fer ? ' we' : '')}">${DIA[di]}<small>${ddmm(addD(s, di))}</small>${fer ? `<small class="fer">Feriado · ${esc(fer)}</small>` : ''}</div>`;
-    for (const o of obras) {
-      const its = items(o.id, di);
-      let th = 0;
-      h += `<div class="g${we}${inRange(o.id, di) ? '' : ' off'}">`;
-      for (const x of its) {
-        th += x.h;
-        const p = S.pessoas.get(x.pid);
-        const other = (use.get(x.pid) || []).filter(id => id !== o.id);
-        const tot = hrs.get(x.pid) || 0, over = tot > LIM && other.length > 0, ab = absOn(x.pid, dk);
-        const tip = [over ? `${fh(tot)} h neste dia em várias obras (máximo ${LIM} h)` : '', other.length ? `Também em ${other.map(id => S.obras.get(id)?.nome || '?').join(', ')}` : '', ab ? `${ab.tipo} neste dia` : ''].filter(Boolean).join(' · ');
-        const boss = x.pid === chefe(o.id, di);
-        const cls = over ? ' cf' : ab ? ' abs' : boss ? ' boss' : other.length ? ' multi' : '';
-        h += `<button class="chip${cls}" data-a="chip" data-o="${esc(o.id)}" data-d="${di}" data-p="${esc(x.pid)}" title="${esc([boss ? 'Chefe de obra' : '', tip].filter(Boolean).join(' · '))}"><span class="n">${over ? '⚠ ' : ''}${esc(p?.nome || 'Pessoa removida')}</span>${ab ? `<span class="bt">${esc(ab.tipo)}</span>`  : other.length && !over ? '<span class="bt">+1 obra</span>' : ''}<span class="h">${fh(x.h)} h</span></button>`;
-      }
-      if (S.canWrite) h += `<button class="add" data-a="pick" data-o="${esc(o.id)}" data-d="${di}">+ Pessoa</button>`;
-      if (its.length) h += `<div class="tot"><span>${its.length} ${its.length > 1 ? 'pessoas' : 'pessoa'} · ${fh(th)} h</span>${S.canWrite ? `${di < 6 ? `<button class="tb" data-a="cpnext" data-o="${esc(o.id)}" data-d="${di}" title="Copiar esta equipa para ${DIA[di + 1].toLowerCase()}">Copiar →</button>` : ''}<button class="tb x" data-a="clrday" data-o="${esc(o.id)}" data-d="${di}" title="Tirar todas as pessoas deste dia" aria-label="Tirar todas as pessoas deste dia">×</button>` : ''}</div>`;
-      h += `</div>`;
-    }
+    h += `<div class="g gd${we || (fer ? ' we' : '')}"><button class="dlink" data-a="godia" data-d="${di}" title="Ver só este dia">${DIA[di]}<small>${ddmm(addD(s, di))}</small></button>${fer ? `<small class="fer">Feriado · ${esc(fer)}</small>` : ''}</div>`;
+    for (const o of obras) h += `<div class="g${we}${inRange(o.id, di) ? '' : ' off'}">${cellHTML(o, di, use, hrs, dk)}</div>`;
   }
   h += `</div>`;
   const sc = box.querySelector('.gridw');
@@ -1728,8 +1775,18 @@ function goWeek(d) {
   subWeek(); renderWeek();
 }
 $('#prev').addEventListener('click', () => goWeek(addD(S.week, -7)));
+function setVista(v, di) { S.vista = v; ls.set('vista', v); if (di != null) S.dia = di; renderWeek(); }
+document.querySelector('.seg').addEventListener('click', e => { const b = e.target.closest('[data-vista]'); if (b) setVista(b.dataset.vista); });
+$('#days').addEventListener('click', e => { const b = e.target.closest('[data-dd]'); if (b) setVista('dia', +b.dataset.dd); });
+$('#days').addEventListener('keydown', e => { const b = e.target.closest('[data-dd]'); if (b && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); setVista('dia', +b.dataset.dd); } });
+function moveDia(step) {
+  let di = curDia() + step;
+  if (di < 0) { S.dia = 6; goWeek(addD(S.week, -7)); return; }
+  if (di > 6) { S.dia = 0; goWeek(addD(S.week, 7)); return; }
+  S.dia = di; renderWeek();
+}
 $('#next').addEventListener('click', () => goWeek(addD(S.week, 7)));
-$('#today').addEventListener('click', () => goWeek(new Date()));
+$('#today').addEventListener('click', () => { S.dia = null; goWeek(new Date()); });
 $('#jump').addEventListener('change', e => { if (e.target.value) goWeek(parse(e.target.value)); });
 $('#addcol').addEventListener('click', openAddCol);
 $('#copy').addEventListener('click', copyPrev);
@@ -1744,6 +1801,8 @@ $('#gridbox').addEventListener('click', e => {
   else if (a === 'cpnext') copyDay(b.dataset.o, +b.dataset.d, [+b.dataset.d + 1]);
   else if (a === 'cpfri') { const d0 = +b.dataset.d; copyDay(b.dataset.o, d0, [1,2,3,4].filter(x => x > d0 && inRange(b.dataset.o, x))); }
   else if (a === 'newobra') openObra(null, null, wkKey());
+  else if (a === 'godia') setVista('dia', +b.dataset.d);
+  else if (a === 'dmove') moveDia(+b.dataset.s);
   else if (a === 'addcol') openAddCol();
 });
 $('#gridbox').addEventListener('change', e => {
